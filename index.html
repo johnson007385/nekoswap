@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NekoSwap — Trading Token Solana</title>
+<meta name="description" content="Swap token Solana langsung dari wallet kamu. Non-custodial, likuiditas Jupiter.">
+<style>
+  :root{--bg:#0b0e17;--card:#141a2b;--card2:#1b2338;--line:#26304d;--txt:#eef2ff;--mut:#93a0c2;--acc:#7c5cff;--acc2:#14f195;--bad:#ff5c7a;--ok:#14f195}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(1000px 500px at 80% -10%,#2a1e5c55,transparent),radial-gradient(800px 400px at 0% 110%,#0c3b2e55,transparent),var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+  header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;max-width:560px;margin:0 auto}
+  .logo{font-size:22px;font-weight:800;letter-spacing:.5px}
+  .logo span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .logo small{display:block;font-size:11px;color:var(--mut);font-weight:500;letter-spacing:1.5px}
+  button{font-family:inherit;cursor:pointer;border:none}
+  #connectBtn{background:linear-gradient(90deg,var(--acc),#5b8cff);color:#fff;font-weight:700;padding:10px 18px;border-radius:999px;font-size:14px}
+  #connectBtn.on{background:var(--card2);border:1px solid var(--line);color:var(--txt)}
+  main{max-width:560px;margin:0 auto;padding:8px 16px 40px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 20px 50px #0008}
+  .card h1{font-size:18px;margin-bottom:4px}
+  .sub{color:var(--mut);font-size:13px;margin-bottom:16px;line-height:1.5}
+  label{font-size:12px;color:var(--mut);letter-spacing:1px;text-transform:uppercase;display:block;margin:14px 0 6px}
+  .row{display:flex;gap:8px}
+  .box{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;flex:1}
+  .box input{width:100%;background:none;border:none;color:var(--txt);font-size:22px;font-weight:700;outline:none}
+  .tok{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:128px;justify-content:center}
+  .tok img{width:26px;height:26px;border-radius:50%}
+  .tok b{font-size:16px}
+  .bal{font-size:12px;color:var(--mut);margin-top:6px}
+  .flip{display:flex;justify-content:center;margin:-6px 0;position:relative;z-index:2}
+  .flip button{background:var(--acc);color:#fff;width:36px;height:36px;border-radius:12px;font-size:18px;border:3px solid var(--card)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{background:var(--card2);border:1px solid var(--line);color:var(--txt);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600}
+  .chip:hover{border-color:var(--acc)}
+  #search{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--txt);font-size:15px;outline:none}
+  #results{margin-top:6px;display:none;background:var(--card2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .res{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer}
+  .res:hover{background:#232e4d}
+  .res img{width:30px;height:30px;border-radius:50%}
+  .res .nm{font-weight:700;font-size:14px}
+  .res .mt{font-size:12px;color:var(--mut)}
+  .res .pr{margin-left:auto;text-align:right;font-size:13px}
+  .slip{display:flex;gap:6px}
+  .slip button{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--mut);padding:8px;border-radius:10px;font-weight:700}
+  .slip button.sel{color:#fff;border-color:var(--acc);background:#2a2160}
+  #quoteBox{margin-top:14px;background:#10162a;border:1px dashed var(--line);border-radius:14px;padding:12px;font-size:13px;color:var(--mut);line-height:1.9;display:none}
+  #quoteBox b{color:var(--txt)}
+  #swapBtn{width:100%;margin-top:16px;background:linear-gradient(90deg,var(--acc),#5b8cff);color:#fff;font-size:17px;font-weight:800;padding:16px;border-radius:16px}
+  #swapBtn:disabled{opacity:.45;cursor:not-allowed}
+  #status{margin-top:12px;font-size:14px;line-height:1.6;display:none;padding:12px;border-radius:14px}
+  #status.err{display:block;background:#3a1420;color:#ffb3c2;border:1px solid #6e2438}
+  #status.ok{display:block;background:#0d2b21;color:#9df5d2;border:1px solid #175c44}
+  #status.info{display:block;background:#16213f;color:#b9ccff;border:1px solid #2b3f78}
+  #status a{color:inherit;font-weight:700}
+  .note{max-width:560px;margin:16px auto 0;padding:0 16px;color:var(--mut);font-size:12px;line-height:1.7;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🐱 <span>NekoSwap</span><small>TRADING SOLANA</small></div>
+  <button id="connectBtn">Connect Wallet</button>
+</header>
+<main>
+  <div class="card">
+    <h1>Swap Token Solana</h1>
+    <p class="sub">Connect wallet kamu (Phantom / Bitget / Solflare), pilih token, swap. Uang tidak pernah lewat kami — kamu tanda tangan sendiri, likuiditas dari Jupiter.</p>
+
+    <label>Kamu bayar</label>
+    <div class="row">
+      <div class="box"><input id="inAmt" type="number" min="0" step="any" placeholder="0.0" inputmode="decimal">
+        <div class="bal" id="inBal"></div></div>
+      <div class="tok" id="inTok"></div>
+    </div>
+    <div class="chips" id="inChips"></div>
+
+    <div class="flip"><button id="flipBtn" title="Tukar arah">⇅</button></div>
+
+    <label>Kamu terima</label>
+    <div class="row">
+      <div class="box"><input id="outAmt" type="text" placeholder="0.0" readonly>
+        <div class="bal" id="outUsd"></div></div>
+      <div class="tok" id="outTok"></div>
+    </div>
+
+    <label>Cari token tujuan / tempel alamat kontrak</label>
+    <input id="search" placeholder="Contoh: BONK, WIF, atau tempel mint address…">
+    <div id="results"></div>
+    <div class="chips" id="outChips"></div>
+
+    <label>Slippage</label>
+    <div class="slip" id="slipRow">
+      <button data-bps="50">0,5%</button>
+      <button data-bps="100" class="sel">1%</button>
+      <button data-bps="300">3%</button>
+      <button data-bps="1000">10%</button>
+    </div>
+
+    <div id="quoteBox"></div>
+    <button id="swapBtn" disabled>Connect wallet dulu</button>
+    <div id="status"></div>
+  </div>
+  <p class="note">Non-custodial: situs ini tidak menyimpan dana atau kunci siapa pun. Harga dan rute swap dari Jupiter. Trading token berisiko tinggi — harga bisa jatuh ke nol. Ini bukan saran keuangan, DYOR.</p>
+</main>
+
+<script type="module">
+import { Connection, VersionedTransaction, PublicKey } from "https://esm.sh/@solana/web3.js@1.95.3";
+
+const JUP = "https://lite-api.jup.ag";
+const RPC = "https://api.mainnet-beta.solana.com";
+const SOL = { id:"So11111111111111111111111111111111111111112", symbol:"SOL", name:"Solana", decimals:9,
+  icon:"https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/So11111111111111111111111111111111111111112/logo.png", usdPrice:null };
+const POPULAR = [
+  SOL,
+  { id:"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", symbol:"USDC", name:"USD Coin", decimals:6, icon:"https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v/logo.png" },
+  { id:"DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", symbol:"BONK", name:"Bonk", decimals:5, icon:"https://static.datapi.jup.ag/token-icons/7461f749f396872bdba0559323970190e22056d87f08792ce597c00f3c23a6d0.webp" },
+  { id:"JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN", symbol:"JUP", name:"Jupiter", decimals:6, icon:"https://static.jup.ag/jup/icon.png" },
+  { id:"EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm", symbol:"WIF", name:"dogwifhat", decimals:6, icon:"https://static.datapi.jup.ag/token-icons/485a5bf35f136e6a00400c38e1f9a40dd1289c98bbe52eed6da47378f065c4bc.webp" },
+];
+
+let inToken = SOL, outToken = POPULAR[2];
+let provider = null, walletAddr = null, slippageBps = 100, lastQuote = null, quoteTimer = null;
+
+const $ = id => document.getElementById(id);
+const fmt = (n, d=6) => Number(n).toLocaleString("id-ID", { maximumFractionDigits: d });
+const short = a => a.slice(0,4) + "…" + a.slice(-4);
+
+function setStatus(kind, html){ const s=$("status"); s.className=kind; s.innerHTML=html; }
+function tokHtml(t){ return `${t.icon?`<img src="${t.icon}" onerror="this.remove()">`:""}<b>${t.symbol}</b>`; }
+function renderTokens(){ $("inTok").innerHTML = tokHtml(inToken); $("outTok").innerHTML = tokHtml(outToken); }
+
+function chips(el, pick){
+  el.innerHTML = "";
+  POPULAR.forEach(t => {
+    const b = document.createElement("button");
+    b.className = "chip"; b.textContent = t.symbol;
+    b.onclick = () => { pick(t); renderTokens(); scheduleQuote(); };
+    el.appendChild(b);
+  });
+}
+chips($("inChips"), t => inToken = t);
+chips($("outChips"), t => outToken = t);
+renderTokens();
+
+$("flipBtn").onclick = () => { [inToken, outToken] = [outToken, inToken]; renderTokens(); scheduleQuote(); };
+$("slipRow").querySelectorAll("button").forEach(b => b.onclick = () => {
+  $("slipRow").querySelectorAll("button").forEach(x => x.classList.remove("sel"));
+  b.classList.add("sel"); slippageBps = +b.dataset.bps; scheduleQuote();
+});
+$("inAmt").addEventListener("input", scheduleQuote);
+
+// ---------- pencarian token ----------
+let searchTimer = null;
+$("search").addEventListener("input", e => {
+  clearTimeout(searchTimer);
+  const q = e.target.value.trim();
+  if (q.length < 2){ $("results").style.display = "none"; return; }
+  searchTimer = setTimeout(async () => {
+    try {
+      const r = await fetch(`${JUP}/tokens/v2/search?query=${encodeURIComponent(q)}`);
+      const list = (await r.json()).slice(0, 8);
+      const box = $("results");
+      box.innerHTML = list.length ? "" : `<div class="res"><span class="mt">Token tidak ditemukan</span></div>`;
+      list.forEach(t => {
+        const d = document.createElement("div");
+        d.className = "res";
+        d.innerHTML = `${t.icon?`<img src="${t.icon}" onerror="this.remove()">`:""}
+          <div><div class="nm">${t.symbol}</div><div class="mt">${t.name} · ${short(t.id)}</div></div>
+          <div class="pr">${t.usdPrice ? "$" + fmt(t.usdPrice, 8) : ""}<div class="mt">${t.liquidity ? "Likuiditas $" + fmt(t.liquidity, 0) : ""}</div></div>`;
+        d.onclick = () => {
+          outToken = { id:t.id, symbol:t.symbol, name:t.name, decimals:t.decimals, icon:t.icon, usdPrice:t.usdPrice };
+          box.style.display = "none"; $("search").value = "";
+          renderTokens(); scheduleQuote();
+        };
+        box.appendChild(d);
+      });
+      box.style.display = "block";
+    } catch { /* abaikan */ }
+  }, 350);
+});
+
+// ---------- quote ----------
+function scheduleQuote(){ clearTimeout(quoteTimer); quoteTimer = setTimeout(getQuote, 400); }
+async function getQuote(){
+  lastQuote = null;
+  const amt = parseFloat($("inAmt").value);
+  const btn = $("swapBtn");
+  if (!amt || amt <= 0 || inToken.id === outToken.id){
+    $("outAmt").value = ""; $("quoteBox").style.display = "none";
+    btn.disabled = true; btn.textContent = walletAddr ? "Masukin jumlah dulu" : "Connect wallet dulu";
+    return;
+  }
+  const raw = Math.floor(amt * 10 ** inToken.decimals);
+  try {
+    const r = await fetch(`${JUP}/swap/v1/quote?inputMint=${inToken.id}&outputMint=${outToken.id}&amount=${raw}&slippageBps=${slippageBps}`);
+    const q = await r.json();
+    if (!q.outAmount) throw new Error(q.error || "Tidak ada rute swap untuk pasangan ini");
+    lastQuote = q;
+    const out = Number(q.outAmount) / 10 ** outToken.decimals;
+    const minOut = Number(q.otherAmountThreshold) / 10 ** outToken.decimals;
+    $("outAmt").value = fmt(out, out < 1 ? 8 : 4);
+    $("outUsd").textContent = outToken.usdPrice ? "≈ $" + fmt(out * outToken.usdPrice, 2) : "";
+    const route = (q.routePlan || []).map(p => p.swapInfo.label).join(" → ");
+    const impact = Math.abs(parseFloat(q.priceImpactPct || 0)) * 100;
+    $("quoteBox").innerHTML =
+      `Kurs: <b>1 ${inToken.symbol} ≈ ${fmt(out / amt, 8)} ${outToken.symbol}</b><br>` +
+      `Minimal diterima: <b>${fmt(minOut, 6)} ${outToken.symbol}</b> (slippage ${slippageBps/100}%)<br>` +
+      `Price impact: <b>${fmt(impact, 3)}%</b>${impact > 5 ? " ⚠️ tinggi!" : ""}<br>` +
+      (route ? `Rute: <b>${route}</b>` : "");
+    $("quoteBox").style.display = "block";
+    btn.disabled = !walletAddr;
+    btn.textContent = walletAddr ? `Swap ${inToken.symbol} → ${outToken.symbol}` : "Connect wallet dulu";
+  } catch (e) {
+    $("outAmt").value = ""; $("quoteBox").style.display = "none";
+    btn.disabled = true; btn.textContent = "Tidak ada rute";
+    setStatus("err", "Quote gagal: " + e.message);
+  }
+}
+
+// ---------- wallet ----------
+function getProvider(){
+  if (window.phantom?.solana) return window.phantom.solana;
+  if (window.bitkeep?.solana) return window.bitkeep.solana;
+  if (window.solflare) return window.solflare;
+  if (window.solana) return window.solana;
+  return null;
+}
+$("connectBtn").onclick = async () => {
+  provider = getProvider();
+  if (!provider){
+    setStatus("err", "Wallet Solana tidak terdeteksi. Buka halaman ini dari browser di dalam aplikasi Phantom / Bitget / Solflare, atau install ekstensinya dulu.");
+    return;
+  }
+  try {
+    const resp = await provider.connect();
+    walletAddr = (resp.publicKey || provider.publicKey).toString();
+    $("connectBtn").textContent = "🟢 " + short(walletAddr);
+    $("connectBtn").classList.add("on");
+    setStatus("ok", "Wallet terhubung: <b>" + short(walletAddr) + "</b>");
+    refreshBalance(); scheduleQuote();
+  } catch (e) { setStatus("err", "Connect dibatalkan / gagal: " + (e.message || e)); }
+};
+async function refreshBalance(){
+  if (!walletAddr) return;
+  try {
+    const conn = new Connection(RPC);
+    const lamports = await conn.getBalance(new PublicKey(walletAddr));
+    $("inBal").textContent = "Saldo SOL: " + fmt(lamports / 1e9, 4);
+  } catch { /* abaikan */ }
+}
+
+// ---------- swap ----------
+$("swapBtn").onclick = async () => {
+  if (!lastQuote || !walletAddr || !provider) return;
+  const btn = $("swapBtn");
+  btn.disabled = true; btn.textContent = "Menyiapkan transaksi…";
+  try {
+    const r = await fetch(`${JUP}/swap/v1/swap`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        quoteResponse: lastQuote,
+        userPublicKey: walletAddr,
+        wrapAndUnwrapSol: true,
+        dynamicComputeUnitLimit: true,
+        prioritizationFeeLamports: "auto"
+      })
+    });
+    const { swapTransaction, error } = await r.json();
+    if (!swapTransaction) throw new Error(error || "Gagal membuat transaksi");
+    const tx = VersionedTransaction.deserialize(Uint8Array.from(atob(swapTransaction), c => c.charCodeAt(0)));
+    btn.textContent = "Tunggu tanda tangan di wallet…";
+    let signature;
+    if (provider.signAndSendTransaction){
+      const res = await provider.signAndSendTransaction(tx);
+      signature = res.signature || res;
+    } else {
+      const signed = await provider.signTransaction(tx);
+      const conn = new Connection(RPC);
+      signature = await conn.sendRawTransaction(signed.serialize());
+    }
+    setStatus("info", `Transaksi terkirim, menunggu konfirmasi…<br><a href="https://solscan.io/tx/${signature}" target="_blank" rel="noopener">Lihat di Solscan</a>`);
+    const conn = new Connection(RPC);
+    await conn.confirmTransaction(signature, "confirmed");
+    setStatus("ok", `✅ Swap berhasil!<br><a href="https://solscan.io/tx/${signature}" target="_blank" rel="noopener">Lihat transaksi di Solscan</a>`);
+    refreshBalance();
+  } catch (e) {
+    setStatus("err", "Swap gagal / dibatalkan: " + (e.message || e));
+  } finally {
+    btn.disabled = false; scheduleQuote();
+  }
+};
+</script>
+</body>
+</html>
