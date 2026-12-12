@@ -4,104 +4,167 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NekoSwap — Trading Token Solana</title>
-<meta name="description" content="Swap token Solana langsung dari wallet kamu. Non-custodial, likuiditas Jupiter.">
+<meta name="description" content="Swap token Solana langsung dari wallet kamu. Non-custodial, likuiditas Jupiter, chart dan token trending live.">
 <style>
-  :root{--bg:#0b0e17;--card:#141a2b;--card2:#1b2338;--line:#26304d;--txt:#eef2ff;--mut:#93a0c2;--acc:#7c5cff;--acc2:#14f195;--bad:#ff5c7a;--ok:#14f195}
+  :root{--bg:#070a14;--card:#121829cc;--card2:#1a2238;--line:#2a3557;--txt:#f2f5ff;--mut:#98a5c9;--acc:#8b5cff;--acc2:#14f195;--bad:#ff5c7a}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{background:radial-gradient(1000px 500px at 80% -10%,#2a1e5c55,transparent),radial-gradient(800px 400px at 0% 110%,#0c3b2e55,transparent),var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
-  header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;max-width:560px;margin:0 auto}
-  .logo{font-size:22px;font-weight:800;letter-spacing:.5px}
-  .logo span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
-  .logo small{display:block;font-size:11px;color:var(--mut);font-weight:500;letter-spacing:1.5px}
+  body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;overflow-x:hidden}
+  .orb{position:fixed;border-radius:50%;filter:blur(90px);opacity:.5;pointer-events:none;z-index:0}
+  .orb1{width:480px;height:480px;background:#5b2ee5;top:-160px;right:-120px;animation:drift 14s ease-in-out infinite alternate}
+  .orb2{width:420px;height:420px;background:#0a7a55;bottom:-180px;left:-140px;animation:drift 18s ease-in-out infinite alternate-reverse}
+  .orb3{width:260px;height:260px;background:#1c4ed8;top:40%;left:55%;opacity:.35;animation:drift 11s ease-in-out infinite alternate}
+  @keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(-60px,50px) scale(1.15)}}
+  header,main,.note{position:relative;z-index:1}
+  header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;max-width:1060px;margin:0 auto}
+  .logo{font-size:24px;font-weight:900;letter-spacing:.5px}
+  .logo span{background:linear-gradient(90deg,var(--acc),#5b8cff,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .logo small{display:block;font-size:10px;color:var(--mut);font-weight:600;letter-spacing:3px}
   button{font-family:inherit;cursor:pointer;border:none}
-  #connectBtn{background:linear-gradient(90deg,var(--acc),#5b8cff);color:#fff;font-weight:700;padding:10px 18px;border-radius:999px;font-size:14px}
-  #connectBtn.on{background:var(--card2);border:1px solid var(--line);color:var(--txt)}
-  main{max-width:560px;margin:0 auto;padding:8px 16px 40px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 20px 50px #0008}
-  .card h1{font-size:18px;margin-bottom:4px}
-  .sub{color:var(--mut);font-size:13px;margin-bottom:16px;line-height:1.5}
-  label{font-size:12px;color:var(--mut);letter-spacing:1px;text-transform:uppercase;display:block;margin:14px 0 6px}
+  #connectBtn{background:linear-gradient(90deg,var(--acc),#5b8cff);color:#fff;font-weight:800;padding:11px 20px;border-radius:999px;font-size:14px;box-shadow:0 8px 24px #5b2ee566;transition:transform .15s}
+  #connectBtn:hover{transform:translateY(-1px)}
+  #connectBtn.on{background:var(--card2);border:1px solid var(--line);color:var(--txt);box-shadow:none}
+  .hero{max-width:1060px;margin:6px auto 0;padding:10px 20px 4px;text-align:center}
+  .hero h1{font-size:clamp(28px,6vw,46px);font-weight:900;line-height:1.15}
+  .hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--mut);margin-top:10px;font-size:15px;line-height:1.6}
+  .badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  .badge{background:#ffffff10;border:1px solid var(--line);padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;color:#cfd9ff}
+  main{max-width:1060px;margin:0 auto;padding:20px 16px 30px;display:grid;grid-template-columns:1fr;gap:16px}
+  @media(min-width:900px){main{grid-template-columns:1.15fr .85fr;align-items:start}}
+  .card{background:var(--card);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 24px 60px #000a}
+  .card h2{font-size:17px;margin-bottom:2px}
+  .sub{color:var(--mut);font-size:13px;margin-bottom:8px;line-height:1.55}
+  label{font-size:11px;color:var(--mut);letter-spacing:1.5px;text-transform:uppercase;display:block;margin:14px 0 6px;font-weight:700}
   .row{display:flex;gap:8px}
-  .box{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;flex:1}
-  .box input{width:100%;background:none;border:none;color:var(--txt);font-size:22px;font-weight:700;outline:none}
-  .tok{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:128px;justify-content:center}
-  .tok img{width:26px;height:26px;border-radius:50%}
+  .box{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px 14px;flex:1;transition:border-color .15s}
+  .box:focus-within{border-color:var(--acc)}
+  .box input{width:100%;background:none;border:none;color:var(--txt);font-size:24px;font-weight:800;outline:none}
+  .tok{display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#232e4f,#1a2238);border:1px solid var(--line);border-radius:16px;padding:10px 14px;min-width:132px;justify-content:center}
+  .tok img{width:28px;height:28px;border-radius:50%}
   .tok b{font-size:16px}
-  .bal{font-size:12px;color:var(--mut);margin-top:6px}
-  .flip{display:flex;justify-content:center;margin:-6px 0;position:relative;z-index:2}
-  .flip button{background:var(--acc);color:#fff;width:36px;height:36px;border-radius:12px;font-size:18px;border:3px solid var(--card)}
+  .bal{font-size:12px;color:var(--mut);margin-top:5px;min-height:15px}
+  .flip{display:flex;justify-content:center;margin:-4px 0;position:relative;z-index:2}
+  .flip button{background:linear-gradient(135deg,var(--acc),#5b8cff);color:#fff;width:38px;height:38px;border-radius:13px;font-size:18px;border:3px solid #121829;transition:transform .2s}
+  .flip button:hover{transform:rotate(180deg)}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-  .chip{background:var(--card2);border:1px solid var(--line);color:var(--txt);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600}
-  .chip:hover{border-color:var(--acc)}
-  #search{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--txt);font-size:15px;outline:none}
-  #results{margin-top:6px;display:none;background:var(--card2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .chip{background:#ffffff0d;border:1px solid var(--line);color:var(--txt);padding:6px 13px;border-radius:999px;font-size:13px;font-weight:700;transition:all .15s}
+  .chip:hover{border-color:var(--acc2);color:var(--acc2);transform:translateY(-1px)}
+  #search{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:13px 14px;color:var(--txt);font-size:15px;outline:none}
+  #search:focus{border-color:var(--acc)}
+  #results{margin-top:6px;display:none;background:var(--card2);border:1px solid var(--line);border-radius:16px;overflow:hidden}
   .res{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer}
-  .res:hover{background:#232e4d}
+  .res:hover{background:#26335a}
   .res img{width:30px;height:30px;border-radius:50%}
-  .res .nm{font-weight:700;font-size:14px}
+  .res .nm{font-weight:800;font-size:14px}
   .res .mt{font-size:12px;color:var(--mut)}
-  .res .pr{margin-left:auto;text-align:right;font-size:13px}
+  .res .pr{margin-left:auto;text-align:right;font-size:13px;font-weight:700}
   .slip{display:flex;gap:6px}
-  .slip button{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--mut);padding:8px;border-radius:10px;font-weight:700}
-  .slip button.sel{color:#fff;border-color:var(--acc);background:#2a2160}
-  #quoteBox{margin-top:14px;background:#10162a;border:1px dashed var(--line);border-radius:14px;padding:12px;font-size:13px;color:var(--mut);line-height:1.9;display:none}
+  .slip button{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--mut);padding:9px;border-radius:11px;font-weight:800}
+  .slip button.sel{color:#fff;border-color:var(--acc);background:#322268}
+  #quoteBox{margin-top:14px;background:#0d1428;border:1px dashed var(--line);border-radius:16px;padding:12px 14px;font-size:13px;color:var(--mut);line-height:1.95;display:none}
   #quoteBox b{color:var(--txt)}
-  #swapBtn{width:100%;margin-top:16px;background:linear-gradient(90deg,var(--acc),#5b8cff);color:#fff;font-size:17px;font-weight:800;padding:16px;border-radius:16px}
-  #swapBtn:disabled{opacity:.45;cursor:not-allowed}
-  #status{margin-top:12px;font-size:14px;line-height:1.6;display:none;padding:12px;border-radius:14px}
+  #swapBtn{width:100%;margin-top:16px;background:linear-gradient(90deg,var(--acc),#5b8cff,var(--acc2));background-size:180% 100%;color:#fff;font-size:17px;font-weight:900;padding:17px;border-radius:17px;box-shadow:0 12px 32px #5b2ee555;transition:all .2s}
+  #swapBtn:hover:not(:disabled){background-position:90% 0;transform:translateY(-1px)}
+  #swapBtn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+  #status{margin-top:12px;font-size:14px;line-height:1.6;display:none;padding:12px 14px;border-radius:16px}
   #status.err{display:block;background:#3a1420;color:#ffb3c2;border:1px solid #6e2438}
   #status.ok{display:block;background:#0d2b21;color:#9df5d2;border:1px solid #175c44}
   #status.info{display:block;background:#16213f;color:#b9ccff;border:1px solid #2b3f78}
-  #status a{color:inherit;font-weight:700}
-  .note{max-width:560px;margin:16px auto 0;padding:0 16px;color:var(--mut);font-size:12px;line-height:1.7;text-align:center}
+  #status a{color:inherit;font-weight:800}
+  .chartHead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+  #chartTitle{font-size:17px;font-weight:900}
+  #chartPrice{font-size:26px;font-weight:900;margin-top:2px}
+  #chartChange{font-size:13px;font-weight:800;margin-top:2px}
+  .up{color:var(--acc2)} .down{color:var(--bad)}
+  .tf{display:flex;gap:6px}
+  .tf button{background:var(--card2);border:1px solid var(--line);color:var(--mut);padding:7px 13px;border-radius:10px;font-weight:800;font-size:13px}
+  .tf button.sel{color:#fff;border-color:var(--acc2);background:#0d2b21}
+  #chart{width:100%;height:230px;display:block;margin-top:12px}
+  #chartMsg{color:var(--mut);font-size:13px;text-align:center;padding:30px 0;display:none}
+  .trend{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .trow{display:flex;align-items:center;gap:12px;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:11px 14px;cursor:pointer;transition:all .15s;text-align:left;color:var(--txt);width:100%}
+  .trow:hover{border-color:var(--acc);transform:translateX(3px)}
+  .rank{font-size:15px;font-weight:900;color:var(--mut);width:22px;text-align:center}
+  .rank.hot{color:#ffb02e}
+  .trow .nm{font-weight:900;font-size:15px}
+  .trow .mt{font-size:12px;color:var(--mut)}
+  .trow .pr{margin-left:auto;text-align:right}
+  .trow .pr b{font-size:14px}
+  .trow .chg{font-size:12px;font-weight:900}
+  .note{max-width:760px;margin:6px auto 0;padding:0 20px 36px;color:var(--mut);font-size:12px;line-height:1.75;text-align:center}
 </style>
 </head>
 <body>
+<div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
 <header>
   <div class="logo">🐱 <span>NekoSwap</span><small>TRADING SOLANA</small></div>
   <button id="connectBtn">Connect Wallet</button>
 </header>
+<section class="hero">
+  <h1>Trading token Solana,<br><em>langsung dari wallet kamu.</em></h1>
+  <p>Tanpa daftar, tanpa titip dana. Connect wallet, pilih token, swap — likuiditas terbaik dari Jupiter.</p>
+  <div class="badges"><span class="badge">🔐 Non-custodial</span><span class="badge">⚡ Rute Jupiter</span><span class="badge">📈 Chart live</span><span class="badge">🔥 Token trending</span></div>
+</section>
 <main>
-  <div class="card">
-    <h1>Swap Token Solana</h1>
-    <p class="sub">Connect wallet kamu (Phantom / Bitget / Solflare), pilih token, swap. Uang tidak pernah lewat kami — kamu tanda tangan sendiri, likuiditas dari Jupiter.</p>
-
-    <label>Kamu bayar</label>
-    <div class="row">
-      <div class="box"><input id="inAmt" type="number" min="0" step="any" placeholder="0.0" inputmode="decimal">
-        <div class="bal" id="inBal"></div></div>
-      <div class="tok" id="inTok"></div>
+  <div>
+    <div class="card">
+      <h2>💱 Swap</h2>
+      <p class="sub">Kamu tanda tangan sendiri di wallet (Phantom / Bitget / Solflare). Uang tidak pernah lewat kami.</p>
+      <label>Kamu bayar</label>
+      <div class="row">
+        <div class="box"><input id="inAmt" type="number" min="0" step="any" placeholder="0.0" inputmode="decimal">
+          <div class="bal" id="inBal"></div></div>
+        <div class="tok" id="inTok"></div>
+      </div>
+      <div class="chips" id="inChips"></div>
+      <div class="flip"><button id="flipBtn" title="Tukar arah">⇅</button></div>
+      <label>Kamu terima</label>
+      <div class="row">
+        <div class="box"><input id="outAmt" type="text" placeholder="0.0" readonly>
+          <div class="bal" id="outUsd"></div></div>
+        <div class="tok" id="outTok"></div>
+      </div>
+      <label>Cari token tujuan / tempel alamat kontrak</label>
+      <input id="search" placeholder="Contoh: BONK, WIF, atau tempel mint address…">
+      <div id="results"></div>
+      <div class="chips" id="outChips"></div>
+      <label>Slippage</label>
+      <div class="slip" id="slipRow">
+        <button data-bps="50">0,5%</button>
+        <button data-bps="100" class="sel">1%</button>
+        <button data-bps="300">3%</button>
+        <button data-bps="1000">10%</button>
+      </div>
+      <div id="quoteBox"></div>
+      <button id="swapBtn" disabled>Connect wallet dulu</button>
+      <div id="status"></div>
     </div>
-    <div class="chips" id="inChips"></div>
-
-    <div class="flip"><button id="flipBtn" title="Tukar arah">⇅</button></div>
-
-    <label>Kamu terima</label>
-    <div class="row">
-      <div class="box"><input id="outAmt" type="text" placeholder="0.0" readonly>
-        <div class="bal" id="outUsd"></div></div>
-      <div class="tok" id="outTok"></div>
-    </div>
-
-    <label>Cari token tujuan / tempel alamat kontrak</label>
-    <input id="search" placeholder="Contoh: BONK, WIF, atau tempel mint address…">
-    <div id="results"></div>
-    <div class="chips" id="outChips"></div>
-
-    <label>Slippage</label>
-    <div class="slip" id="slipRow">
-      <button data-bps="50">0,5%</button>
-      <button data-bps="100" class="sel">1%</button>
-      <button data-bps="300">3%</button>
-      <button data-bps="1000">10%</button>
-    </div>
-
-    <div id="quoteBox"></div>
-    <button id="swapBtn" disabled>Connect wallet dulu</button>
-    <div id="status"></div>
   </div>
-  <p class="note">Non-custodial: situs ini tidak menyimpan dana atau kunci siapa pun. Harga dan rute swap dari Jupiter. Trading token berisiko tinggi — harga bisa jatuh ke nol. Ini bukan saran keuangan, DYOR.</p>
+  <div>
+    <div class="card">
+      <div class="chartHead">
+        <div>
+          <div id="chartTitle">📈 Chart</div>
+          <div id="chartPrice">—</div>
+          <div id="chartChange"></div>
+        </div>
+        <div class="tf" id="tfRow">
+          <button data-tf="day30">30H</button>
+          <button data-tf="hour48" class="sel">48J</button>
+          <button data-tf="min24">24J</button>
+        </div>
+      </div>
+      <canvas id="chart"></canvas>
+      <div id="chartMsg"></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>🔥 Token Trending di Solana</h2>
+      <p class="sub">Klik token buat langsung siap swap. Data live, diperbarui tiap menit.</p>
+      <div class="trend" id="trendList"><p class="sub">Memuat token trending…</p></div>
+    </div>
+  </div>
 </main>
+<p class="note">Non-custodial: situs ini tidak menyimpan dana atau kunci siapa pun. Harga, rute swap dari Jupiter; chart dan trending dari GeckoTerminal/DexScreener. Trading token berisiko tinggi — harga bisa jatuh ke nol, token trending terutama. Ini bukan saran keuangan, DYOR.</p>
 
 <script type="module">
 import { Connection, VersionedTransaction, PublicKey } from "https://esm.sh/@solana/web3.js@1.95.3";
@@ -120,29 +183,32 @@ const POPULAR = [
 
 let inToken = SOL, outToken = POPULAR[2];
 let provider = null, walletAddr = null, slippageBps = 100, lastQuote = null, quoteTimer = null;
+let chartTf = "hour48";
 
 const $ = id => document.getElementById(id);
 const fmt = (n, d=6) => Number(n).toLocaleString("id-ID", { maximumFractionDigits: d });
+const fmtPrice = p => p == null || isNaN(p) ? "—" : "$" + (p >= 1 ? fmt(p, 4) : p >= 0.01 ? fmt(p, 5) : fmt(p, 8));
 const short = a => a.slice(0,4) + "…" + a.slice(-4);
 
 function setStatus(kind, html){ const s=$("status"); s.className=kind; s.innerHTML=html; }
 function tokHtml(t){ return `${t.icon?`<img src="${t.icon}" onerror="this.remove()">`:""}<b>${t.symbol}</b>`; }
 function renderTokens(){ $("inTok").innerHTML = tokHtml(inToken); $("outTok").innerHTML = tokHtml(outToken); }
+function selectOut(t){ outToken = t; renderTokens(); scheduleQuote(); loadChart(); }
 
 function chips(el, pick){
   el.innerHTML = "";
   POPULAR.forEach(t => {
     const b = document.createElement("button");
     b.className = "chip"; b.textContent = t.symbol;
-    b.onclick = () => { pick(t); renderTokens(); scheduleQuote(); };
+    b.onclick = () => pick(t);
     el.appendChild(b);
   });
 }
-chips($("inChips"), t => inToken = t);
-chips($("outChips"), t => outToken = t);
+chips($("inChips"), t => { inToken = t; renderTokens(); scheduleQuote(); });
+chips($("outChips"), t => selectOut(t));
 renderTokens();
 
-$("flipBtn").onclick = () => { [inToken, outToken] = [outToken, inToken]; renderTokens(); scheduleQuote(); };
+$("flipBtn").onclick = () => { [inToken, outToken] = [outToken, inToken]; renderTokens(); scheduleQuote(); loadChart(); };
 $("slipRow").querySelectorAll("button").forEach(b => b.onclick = () => {
   $("slipRow").querySelectorAll("button").forEach(x => x.classList.remove("sel"));
   b.classList.add("sel"); slippageBps = +b.dataset.bps; scheduleQuote();
@@ -166,11 +232,10 @@ $("search").addEventListener("input", e => {
         d.className = "res";
         d.innerHTML = `${t.icon?`<img src="${t.icon}" onerror="this.remove()">`:""}
           <div><div class="nm">${t.symbol}</div><div class="mt">${t.name} · ${short(t.id)}</div></div>
-          <div class="pr">${t.usdPrice ? "$" + fmt(t.usdPrice, 8) : ""}<div class="mt">${t.liquidity ? "Likuiditas $" + fmt(t.liquidity, 0) : ""}</div></div>`;
+          <div class="pr">${t.usdPrice ? fmtPrice(t.usdPrice) : ""}<div class="mt">${t.liquidity ? "Likuiditas $" + fmt(t.liquidity, 0) : ""}</div></div>`;
         d.onclick = () => {
-          outToken = { id:t.id, symbol:t.symbol, name:t.name, decimals:t.decimals, icon:t.icon, usdPrice:t.usdPrice };
           box.style.display = "none"; $("search").value = "";
-          renderTokens(); scheduleQuote();
+          selectOut({ id:t.id, symbol:t.symbol, name:t.name, decimals:t.decimals, icon:t.icon, usdPrice:t.usdPrice });
         };
         box.appendChild(d);
       });
@@ -214,6 +279,111 @@ async function getQuote(){
     $("outAmt").value = ""; $("quoteBox").style.display = "none";
     btn.disabled = true; btn.textContent = "Tidak ada rute";
     setStatus("err", "Quote gagal: " + e.message);
+  }
+}
+
+// ---------- chart ----------
+$("tfRow").querySelectorAll("button").forEach(b => b.onclick = () => {
+  $("tfRow").querySelectorAll("button").forEach(x => x.classList.remove("sel"));
+  b.classList.add("sel"); chartTf = b.dataset.tf; loadChart();
+});
+async function loadChart(){
+  const t = outToken;
+  $("chartTitle").textContent = `📈 Chart ${t.symbol} / USD`;
+  $("chartPrice").textContent = "…"; $("chartChange").textContent = "";
+  $("chartMsg").style.display = "none"; $("chart").style.display = "block";
+  try {
+    const pr = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${t.id}`);
+    let pairs = (await pr.json()).pairs || [];
+    pairs = pairs.filter(p => p.chainId === "solana" && p.baseToken.address === t.id);
+    pairs.sort((a,b) => ((b.liquidity||{}).usd||0) - ((a.liquidity||{}).usd||0));
+    if (!pairs.length) throw new Error("Belum ada pool likuiditas buat token ini");
+    const pair = pairs[0];
+    const price = parseFloat(pair.priceUsd);
+    const chg = (pair.priceChange || {}).h24;
+    $("chartPrice").textContent = fmtPrice(price);
+    if (chg != null){
+      $("chartChange").innerHTML = `<span class="${chg >= 0 ? "up" : "down"}">${chg >= 0 ? "▲" : "▼"} ${fmt(Math.abs(chg), 2)}% (24 jam)</span>`;
+    }
+    const tfMap = { min24:"minute?aggregate=15&limit=96", hour48:"hour?aggregate=1&limit=48", day30:"day?aggregate=1&limit=30" };
+    const or_ = await fetch(`https://api.geckoterminal.com/api/v2/networks/solana/pools/${pair.pairAddress}/ohlcv/${tfMap[chartTf]}`);
+    const list = ((await or_.json()).data?.attributes?.ohlcv_list || []).slice().reverse();
+    if (list.length < 2) throw new Error("Data chart belum cukup");
+    drawChart(list.map(c => c[4]));
+  } catch (e) {
+    $("chart").style.display = "none";
+    $("chartMsg").textContent = "Chart tidak tersedia: " + e.message;
+    $("chartMsg").style.display = "block";
+    if ($("chartPrice").textContent === "…") $("chartPrice").textContent = "—";
+  }
+}
+function drawChart(closes){
+  const cv = $("chart"), dpr = window.devicePixelRatio || 1;
+  const W = cv.clientWidth, H = 230;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const ctx = cv.getContext("2d"); ctx.scale(dpr, dpr);
+  const min = Math.min(...closes), max = Math.max(...closes), pad = (max - min) * 0.12 || max * 0.01;
+  const lo = min - pad, hi = max + pad;
+  const X = i => 6 + (W - 12) * i / (closes.length - 1);
+  const Y = v => 10 + (H - 24) * (1 - (v - lo) / (hi - lo));
+  const up = closes[closes.length-1] >= closes[0];
+  const col = up ? "#14f195" : "#ff5c7a";
+  ctx.strokeStyle = "#ffffff14"; ctx.lineWidth = 1;
+  for (let g = 1; g < 4; g++){ ctx.beginPath(); ctx.moveTo(0, H*g/4); ctx.lineTo(W, H*g/4); ctx.stroke(); }
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, col + "55"); grad.addColorStop(1, col + "00");
+  ctx.beginPath();
+  closes.forEach((v,i) => i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v)));
+  ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.lineJoin = "round"; ctx.stroke();
+  ctx.lineTo(X(closes.length-1), H); ctx.lineTo(X(0), H); ctx.closePath();
+  ctx.fillStyle = grad; ctx.fill();
+  const lx = X(closes.length-1), ly = Y(closes[closes.length-1]);
+  ctx.beginPath(); ctx.arc(lx, ly, 4, 0, 7); ctx.fillStyle = col; ctx.fill();
+  ctx.beginPath(); ctx.arc(lx, ly, 8, 0, 7); ctx.strokeStyle = col + "66"; ctx.stroke();
+}
+
+// ---------- trending ----------
+async function loadTrending(){
+  try {
+    const r = await fetch("https://api.geckoterminal.com/api/v2/networks/solana/trending_pools?page=1");
+    const data = (await r.json()).data || [];
+    const seen = new Set(), rows = [];
+    for (const p of data){
+      const mint = (p.relationships?.base_token?.data?.id || "").replace("solana_", "");
+      if (!mint || seen.has(mint)) continue;
+      seen.add(mint);
+      const a = p.attributes;
+      rows.push({
+        mint, name: (a.name || "").split(" / ")[0],
+        price: parseFloat(a.base_token_price_usd),
+        chg: parseFloat(a.price_change_percentage?.h24),
+        vol: parseFloat(a.volume_usd?.h24),
+        liq: parseFloat(a.reserve_in_usd)
+      });
+      if (rows.length >= 8) break;
+    }
+    const box = $("trendList"); box.innerHTML = "";
+    rows.forEach((t, i) => {
+      const b = document.createElement("button");
+      b.className = "trow";
+      b.innerHTML = `<span class="rank ${i < 3 ? "hot" : ""}">${i+1}</span>
+        <span><div class="nm">${t.name}</div><div class="mt">Vol 24j $${fmt(t.vol||0,0)} · Likuiditas $${fmt(t.liq||0,0)}</div></span>
+        <span class="pr"><b>${fmtPrice(t.price)}</b><div class="chg ${t.chg >= 0 ? "up" : "down"}">${t.chg >= 0 ? "▲" : "▼"} ${fmt(Math.abs(t.chg||0),1)}%</div></span>`;
+      b.onclick = async () => {
+        try {
+          const jr = await fetch(`${JUP}/tokens/v2/search?query=${t.mint}`);
+          const jt = (await jr.json())[0];
+          if (!jt) throw new Error("token tidak ketemu di Jupiter");
+          inToken = SOL; renderTokens();
+          selectOut({ id: jt.id, symbol: jt.symbol, name: jt.name, decimals: jt.decimals, icon: jt.icon, usdPrice: jt.usdPrice });
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } catch (e) { setStatus("err", "Gagal memuat token trending: " + e.message); }
+      };
+      box.appendChild(b);
+    });
+    if (!rows.length) box.innerHTML = `<p class="sub">Data trending lagi kosong, coba refresh.</p>`;
+  } catch {
+    $("trendList").innerHTML = `<p class="sub">Gagal memuat trending, coba refresh halaman.</p>`;
   }
 }
 
@@ -282,13 +452,18 @@ $("swapBtn").onclick = async () => {
     const conn = new Connection(RPC);
     await conn.confirmTransaction(signature, "confirmed");
     setStatus("ok", `✅ Swap berhasil!<br><a href="https://solscan.io/tx/${signature}" target="_blank" rel="noopener">Lihat transaksi di Solscan</a>`);
-    refreshBalance();
+    refreshBalance(); loadChart();
   } catch (e) {
     setStatus("err", "Swap gagal / dibatalkan: " + (e.message || e));
   } finally {
     btn.disabled = false; scheduleQuote();
   }
 };
+
+loadChart();
+loadTrending();
+setInterval(loadTrending, 60000);
+window.addEventListener("resize", () => loadChart());
 </script>
 </body>
 </html>
