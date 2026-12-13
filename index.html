@@ -3,175 +3,427 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NekoSwap — Trading Token Solana</title>
-<meta name="description" content="Swap token Solana langsung dari wallet kamu. Non-custodial, likuiditas Jupiter, chart dan token trending live.">
+<title>NekoSwap — swap & memecoin Pump.fun, langsung dari wallet kamu</title>
+<meta name="description" content="Tukar token Solana, beli/jual memecoin Pump.fun, dan launch token sendiri — semua dari wallet kamu, tanpa titip dana ke siapa pun.">
 <style>
-  :root{--bg:#070a14;--card:#121829cc;--card2:#1a2238;--line:#2a3557;--txt:#f2f5ff;--mut:#98a5c9;--acc:#8b5cff;--acc2:#14f195;--bad:#ff5c7a}
+  :root{--bg:#171310;--card:#211b16;--card2:#2a221b;--line:#40342a;--txt:#f6eee2;--mut:#bfae99;--acc:#39d98a;--acc2:#ffc24b;--bad:#ff7a6b;--warn:#ffc24b;--ink:#14231a}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;overflow-x:hidden}
-  .orb{position:fixed;border-radius:50%;filter:blur(90px);opacity:.5;pointer-events:none;z-index:0}
+  body{background:radial-gradient(900px 480px at 85% -10%,#2c2115 0%,transparent 60%),var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;overflow-x:hidden;line-height:1.5}
+  .orb{display:none}
   .orb1{width:480px;height:480px;background:#5b2ee5;top:-160px;right:-120px;animation:drift 14s ease-in-out infinite alternate}
   .orb2{width:420px;height:420px;background:#0a7a55;bottom:-180px;left:-140px;animation:drift 18s ease-in-out infinite alternate-reverse}
   .orb3{width:260px;height:260px;background:#1c4ed8;top:40%;left:55%;opacity:.35;animation:drift 11s ease-in-out infinite alternate}
   @keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(-60px,50px) scale(1.15)}}
-  header,main,.note{position:relative;z-index:1}
-  header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;max-width:1060px;margin:0 auto}
-  .logo{font-size:24px;font-weight:900;letter-spacing:.5px}
-  .logo span{background:linear-gradient(90deg,var(--acc),#5b8cff,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
-  .logo small{display:block;font-size:10px;color:var(--mut);font-weight:600;letter-spacing:3px}
+  header,main,.note,.tabsWrap{position:relative;z-index:1}
+  header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;max-width:1180px;margin:0 auto;gap:12px}
+  .logo{display:flex;align-items:center;gap:10px;font-size:23px;font-weight:850;letter-spacing:-.3px}.logo svg{flex:none}.logo .wm small{display:block;font-size:10.5px;color:var(--mut);font-weight:600;letter-spacing:1.6px;margin-top:1px}
+  .logo .wm span{color:var(--acc)}
+  
   button{font-family:inherit;cursor:pointer;border:none}
-  #connectBtn{background:linear-gradient(90deg,var(--acc),#5b8cff);color:#fff;font-weight:800;padding:11px 20px;border-radius:999px;font-size:14px;box-shadow:0 8px 24px #5b2ee566;transition:transform .15s}
-  #connectBtn:hover{transform:translateY(-1px)}
+  #connectBtn{background:var(--acc);color:var(--ink);font-weight:800;padding:12px 20px;border-radius:14px;font-size:14.5px;box-shadow:0 6px 18px #00000055;transition:transform .15s,background .15s;white-space:nowrap;min-height:48px}
+  #connectBtn:hover{transform:translateY(-1px);background:#4be39a}
   #connectBtn.on{background:var(--card2);border:1px solid var(--line);color:var(--txt);box-shadow:none}
-  .hero{max-width:1060px;margin:6px auto 0;padding:10px 20px 4px;text-align:center}
-  .hero h1{font-size:clamp(28px,6vw,46px);font-weight:900;line-height:1.15}
-  .hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
-  .hero p{color:var(--mut);margin-top:10px;font-size:15px;line-height:1.6}
-  .badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
-  .badge{background:#ffffff10;border:1px solid var(--line);padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;color:#cfd9ff}
-  main{max-width:1060px;margin:0 auto;padding:20px 16px 30px;display:grid;grid-template-columns:1fr;gap:16px}
-  @media(min-width:900px){main{grid-template-columns:1.15fr .85fr;align-items:start}}
-  .card{background:var(--card);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 24px 60px #000a}
-  .card h2{font-size:17px;margin-bottom:2px}
-  .sub{color:var(--mut);font-size:13px;margin-bottom:8px;line-height:1.55}
-  label{font-size:11px;color:var(--mut);letter-spacing:1.5px;text-transform:uppercase;display:block;margin:14px 0 6px;font-weight:700}
+  .hero{max-width:1180px;margin:14px auto 0;padding:10px 20px 4px;text-align:left}
+  .hero h1{font-size:clamp(27px,5.4vw,42px);font-weight:850;line-height:1.18;letter-spacing:-.5px;max-width:640px}
+  .hero h1 em{font-style:normal;color:var(--acc2)}
+  .hero p{color:var(--mut);margin-top:10px;font-size:15.5px;line-height:1.65;max-width:600px}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .badge{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:650;color:var(--txt)}.badge svg{flex:none}
+  .tabsWrap{max-width:1180px;margin:18px auto 0;padding:0 16px}
+  .tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px}
+  .tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;background:transparent;color:var(--mut);font-weight:750;font-size:14px;padding:13px 6px;border-radius:11px;transition:all .15s;min-height:50px}.tabs button svg{flex:none}
+  .tabs button.sel{background:var(--acc);color:var(--ink)}
+  main{max-width:1180px;margin:0 auto;padding:16px 16px 30px}
+  .panel{display:none}
+  .panel.sel{display:block}
+  .grid{display:grid;grid-template-columns:1fr;gap:16px}
+  @media(min-width:960px){.grid{grid-template-columns:1.1fr .9fr;align-items:start}.gridPump{grid-template-columns:1fr 1fr}.sticky{position:sticky;top:16px}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 14px 34px #00000040}
+  .card h2{font-size:18px;font-weight:800;letter-spacing:-.2px;margin-bottom:4px}
+  .sub{color:var(--mut);font-size:14px;margin-bottom:10px;line-height:1.65}
+  label{font-size:13px;color:var(--mut);display:block;margin:16px 0 7px;font-weight:650}
   .row{display:flex;gap:8px}
-  .box{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px 14px;flex:1;transition:border-color .15s}
+  .box{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;flex:1;transition:border-color .15s;min-width:0}
   .box:focus-within{border-color:var(--acc)}
   .box input{width:100%;background:none;border:none;color:var(--txt);font-size:24px;font-weight:800;outline:none}
-  .tok{display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#232e4f,#1a2238);border:1px solid var(--line);border-radius:16px;padding:10px 14px;min-width:132px;justify-content:center}
+  .tok{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-width:126px;justify-content:center}
   .tok img{width:28px;height:28px;border-radius:50%}
   .tok b{font-size:16px}
   .bal{font-size:12px;color:var(--mut);margin-top:5px;min-height:15px}
   .flip{display:flex;justify-content:center;margin:-4px 0;position:relative;z-index:2}
-  .flip button{background:linear-gradient(135deg,var(--acc),#5b8cff);color:#fff;width:38px;height:38px;border-radius:13px;font-size:18px;border:3px solid #121829;transition:transform .2s}
+  .flip button{background:var(--acc2);color:#2a1e05;width:42px;height:42px;border-radius:13px;font-size:19px;font-weight:800;border:3px solid var(--card);transition:transform .2s}
   .flip button:hover{transform:rotate(180deg)}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-  .chip{background:#ffffff0d;border:1px solid var(--line);color:var(--txt);padding:6px 13px;border-radius:999px;font-size:13px;font-weight:700;transition:all .15s}
-  .chip:hover{border-color:var(--acc2);color:var(--acc2);transform:translateY(-1px)}
-  #search{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:13px 14px;color:var(--txt);font-size:15px;outline:none}
-  #search:focus{border-color:var(--acc)}
-  #results{margin-top:6px;display:none;background:var(--card2);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .chip{background:var(--card2);border:1px solid var(--line);color:var(--txt);padding:9px 15px;border-radius:999px;font-size:13.5px;font-weight:700;transition:all .15s;min-height:40px}
+  .chip:hover{border-color:var(--acc);color:var(--acc)}
+  .chip.sel{border-color:var(--acc);color:var(--acc);background:#1d2b20}
+  input[type=text],input[type=number],input[type=url],textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--txt);font-size:15.5px;outline:none;font-family:inherit;min-height:50px}
+  input:focus,textarea:focus{border-color:var(--acc)}
+  textarea{resize:vertical;min-height:84px;line-height:1.55}
+  .results{margin-top:6px;display:none;background:var(--card2);border:1px solid var(--line);border-radius:16px;overflow:hidden}
   .res{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer}
-  .res:hover{background:#26335a}
+  .res:hover{background:#372b20}
   .res img{width:30px;height:30px;border-radius:50%}
   .res .nm{font-weight:800;font-size:14px}
   .res .mt{font-size:12px;color:var(--mut)}
   .res .pr{margin-left:auto;text-align:right;font-size:13px;font-weight:700}
-  .slip{display:flex;gap:6px}
-  .slip button{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--mut);padding:9px;border-radius:11px;font-weight:800}
-  .slip button.sel{color:#fff;border-color:var(--acc);background:#322268}
-  #quoteBox{margin-top:14px;background:#0d1428;border:1px dashed var(--line);border-radius:16px;padding:12px 14px;font-size:13px;color:var(--mut);line-height:1.95;display:none}
-  #quoteBox b{color:var(--txt)}
-  #swapBtn{width:100%;margin-top:16px;background:linear-gradient(90deg,var(--acc),#5b8cff,var(--acc2));background-size:180% 100%;color:#fff;font-size:17px;font-weight:900;padding:17px;border-radius:17px;box-shadow:0 12px 32px #5b2ee555;transition:all .2s}
-  #swapBtn:hover:not(:disabled){background-position:90% 0;transform:translateY(-1px)}
-  #swapBtn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
-  #status{margin-top:12px;font-size:14px;line-height:1.6;display:none;padding:12px 14px;border-radius:16px}
-  #status.err{display:block;background:#3a1420;color:#ffb3c2;border:1px solid #6e2438}
-  #status.ok{display:block;background:#0d2b21;color:#9df5d2;border:1px solid #175c44}
-  #status.info{display:block;background:#16213f;color:#b9ccff;border:1px solid #2b3f78}
-  #status a{color:inherit;font-weight:800}
+  .seg{display:flex;gap:6px}
+  .seg button{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--mut);padding:12px 4px;border-radius:11px;font-weight:750;font-size:13.5px;min-height:48px}
+  .seg button.sel{color:var(--ink);border-color:var(--acc);background:var(--acc)}
+  .seg button.selBuy{color:var(--ink);border-color:var(--acc);background:var(--acc)}
+  .seg button.selSell{color:#2b0f0a;border-color:var(--bad);background:var(--bad)}
+  .quoteBox{margin-top:14px;background:#1a1511;border:1px dashed var(--line);border-radius:14px;padding:13px 15px;font-size:13.5px;color:var(--mut);line-height:1.9;display:none}
+  .quoteBox b{color:var(--txt)}
+  .bigBtn{width:100%;margin-top:16px;background:var(--acc);color:var(--ink);font-size:16.5px;font-weight:850;padding:17px;border-radius:15px;box-shadow:0 8px 22px #00000045;transition:all .18s;min-height:58px}
+  .bigBtn:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.06)}
+  .bigBtn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .bigBtn.buy{background:var(--acc);color:var(--ink)}
+  .bigBtn.sell{background:var(--bad);color:#2b0f0a}
+  .ghostBtn{width:100%;margin-top:10px;background:var(--card2);border:1px solid var(--line);color:var(--txt);font-size:14px;font-weight:800;padding:13px;border-radius:15px}
+  .ghostBtn:hover{border-color:var(--acc)}
+  .status{margin-top:12px;font-size:14px;line-height:1.6;display:none;padding:12px 14px;border-radius:16px;word-break:break-word}
+  .status.err{display:block;background:#38201b;color:#ffc4b8;border:1px solid #6e3a2e}
+  .status.ok{display:block;background:#1d2b20;color:#b8f0cd;border:1px solid #2e5c3e}
+  .status.info{display:block;background:#2b2417;color:#ffe3ae;border:1px solid #6e5518}
+  .status a{color:inherit;font-weight:800}
   .chartHead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
-  #chartTitle{font-size:17px;font-weight:900}
-  #chartPrice{font-size:26px;font-weight:900;margin-top:2px}
-  #chartChange{font-size:13px;font-weight:800;margin-top:2px}
-  .up{color:var(--acc2)} .down{color:var(--bad)}
+  .chartTitle{font-size:17px;font-weight:900}
+  .chartPrice{font-size:26px;font-weight:900;margin-top:2px}
+  .chartChange{font-size:13px;font-weight:800;margin-top:2px}
+  .up{color:var(--acc2)} .down{color:var(--bad)} .warn{color:var(--warn)}
   .tf{display:flex;gap:6px}
   .tf button{background:var(--card2);border:1px solid var(--line);color:var(--mut);padding:7px 13px;border-radius:10px;font-weight:800;font-size:13px}
-  .tf button.sel{color:#fff;border-color:var(--acc2);background:#0d2b21}
-  #chart{width:100%;height:230px;display:block;margin-top:12px}
-  #chartMsg{color:var(--mut);font-size:13px;text-align:center;padding:30px 0;display:none}
+  .tf button.sel{color:var(--ink);border-color:var(--acc);background:var(--acc)}
+  canvas.chart{width:100%;height:230px;display:block;margin-top:12px}
+  .chartMsg{color:var(--mut);font-size:13px;text-align:center;padding:30px 0;display:none}
   .trend{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-  .trow{display:flex;align-items:center;gap:12px;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:11px 14px;cursor:pointer;transition:all .15s;text-align:left;color:var(--txt);width:100%}
-  .trow:hover{border-color:var(--acc);transform:translateX(3px)}
-  .rank{font-size:15px;font-weight:900;color:var(--mut);width:22px;text-align:center}
-  .rank.hot{color:#ffb02e}
+  .trow{display:flex;align-items:center;gap:12px;background:var(--card2);border:1px solid var(--line);border-radius:15px;padding:13px 14px;cursor:pointer;transition:border-color .15s;text-align:left;color:var(--txt);width:100%;min-height:64px}
+  .trow:hover{border-color:var(--acc)}
+  .trow img{width:40px;height:40px;border-radius:50%;flex:none;background:#3a2f26}
+  .rank{font-size:15px;font-weight:900;color:var(--mut);width:22px;text-align:center;flex:none}
+  .rank.hot{color:var(--acc2)}
   .trow .nm{font-weight:900;font-size:15px}
-  .trow .mt{font-size:12px;color:var(--mut)}
-  .trow .pr{margin-left:auto;text-align:right}
+  .trow .mt{font-size:12px;color:var(--mut);line-height:1.5}
+  .trow .pr{margin-left:auto;text-align:right;flex:none}
   .trow .pr b{font-size:14px}
   .trow .chg{font-size:12px;font-weight:900}
-  .note{max-width:760px;margin:6px auto 0;padding:0 20px 36px;color:var(--mut);font-size:12px;line-height:1.75;text-align:center}
+  .prog{height:7px;background:#ffffff14;border-radius:99px;overflow:hidden;margin-top:7px;min-width:150px}
+  .prog i{display:block;height:100%;background:var(--acc);border-radius:99px}
+  .progLbl{font-size:11px;color:var(--mut);margin-top:3px}
+  .pill{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.6px;padding:2px 8px;border-radius:99px;vertical-align:2px;margin-left:6px}
+  .pill.grad{background:#1d2b20;color:var(--acc);border:1px solid #2e5c3e}
+  .pill.curve{background:#2b2417;color:var(--acc2);border:1px solid #6e5518}
+  .pill.risk{background:#38201b;color:#ffc4b8;border:1px solid #6e3a2e}
+  .statGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+  @media(min-width:560px){.statGrid{grid-template-columns:repeat(4,1fr)}}
+  .stat{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .stat .k{font-size:10px;color:var(--mut);letter-spacing:1.2px;text-transform:uppercase;font-weight:800}
+  .stat .v{font-size:15px;font-weight:900;margin-top:3px}
+  .mintRow{display:flex;gap:8px;align-items:center;margin-top:12px;background:#1a1511;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:12px;color:var(--mut);word-break:break-all}
+  .mintRow button{flex:none;background:var(--card2);border:1px solid var(--line);color:var(--txt);font-weight:800;padding:7px 12px;border-radius:10px}
+  .extLinks{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .extLinks a{background:#ffffff0d;border:1px solid var(--line);color:var(--txt);padding:7px 13px;border-radius:999px;font-size:12px;font-weight:800;text-decoration:none}
+  .extLinks a:hover{border-color:var(--acc);color:var(--acc)}
+  .warnBox{margin-top:12px;background:#2b2417;border:1px solid #6e5518;color:#ffe3ae;border-radius:14px;padding:11px 13px;font-size:13px;line-height:1.6;display:none}
+  .twoCol{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .imgDrop{border:2px dashed var(--line);border-radius:16px;padding:18px;text-align:center;color:var(--mut);cursor:pointer;background:var(--card2)}
+  .imgDrop:hover{border-color:var(--acc)}
+  .imgDrop img{max-width:140px;max-height:140px;border-radius:14px;display:block;margin:0 auto 8px}
+  .note{max-width:820px;margin:10px auto 0;padding:0 20px 40px;color:var(--mut);font-size:13px;line-height:1.8;text-align:left}.note b{color:var(--txt)}
+  .modalWrap{position:fixed;inset:0;background:#0d0a07cc;backdrop-filter:blur(6px);z-index:50;display:none;align-items:center;justify-content:center;padding:18px}
+  .modalWrap.open{display:flex}
+  .modal{background:#241c16;border:1px solid var(--line);border-radius:20px;padding:22px;max-width:440px;width:100%;box-shadow:0 30px 80px #000c;max-height:88vh;overflow:auto}
+  .modal h3{font-size:18px;margin-bottom:10px}
+  .modal .body{font-size:14px;color:var(--mut);line-height:1.75}
+  .modal .body b{color:var(--txt)}
+  .modalBtns{display:flex;gap:8px;margin-top:18px}
+  .modalBtns button{flex:1;padding:14px;border-radius:14px;font-weight:900;font-size:15px}
+  #modalCancel{background:var(--card2);border:1px solid var(--line);color:var(--txt)}
+  #modalOk{background:var(--acc);color:var(--ink)}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid #ffffff44;border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:7px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .empty{color:var(--mut);font-size:14px;text-align:center;padding:30px 14px;line-height:1.7}
 </style>
 </head>
 <body>
-<div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+
 <header>
-  <div class="logo">🐱 <span>NekoSwap</span><small>TRADING SOLANA</small></div>
-  <button id="connectBtn">Connect Wallet</button>
+  <div class="logo"><svg width="38" height="38" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M10 6l7 7M38 6l-7 7" stroke="#ffc24b" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="27" r="16" fill="#39d98a"/><circle cx="18" cy="25" r="2.4" fill="#14231a"/><circle cx="30" cy="25" r="2.4" fill="#14231a"/><path d="M20 32c1.2 1.4 6.8 1.4 8 0" stroke="#14231a" stroke-width="2.4" stroke-linecap="round"/></svg><span class="wm">Neko<span>Swap</span><small>swap &amp; memecoin, santai aja</small></span></div>
+  <button id="connectBtn">Sambungkan wallet</button>
 </header>
 <section class="hero">
-  <h1>Trading token Solana,<br><em>langsung dari wallet kamu.</em></h1>
-  <p>Tanpa daftar, tanpa titip dana. Connect wallet, pilih token, swap — likuiditas terbaik dari Jupiter.</p>
-  <div class="badges"><span class="badge">🔐 Non-custodial</span><span class="badge">⚡ Rute Jupiter</span><span class="badge">📈 Chart live</span><span class="badge">🔥 Token trending</span></div>
+  <h1>Mau trading memecoin?<br><em>Santai, dari wallet kamu sendiri.</em></h1>
+  <p id="heroSub">Nggak perlu daftar, nggak perlu titip dana ke kami. Tukar token Solana, beli/jual coin Pump.fun, sampai launch token sendiri — semuanya kamu yang tanda tangan di wallet-mu. Kami cuma bantu siapkan transaksinya.</p>
+  <div class="badges"><span class="badge"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#39d98a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> Dana tetap di wallet kamu</span><span class="badge"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffc24b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg> Coin Pump.fun live</span><span class="badge"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#39d98a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M5 16l4-5 4 3 6-8"/></svg> Harga &amp; chart real-time</span><span class="badge"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffc24b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.6-9.5-9C.9 8.9 2.6 5 6.2 5c2.2 0 3.7 1.2 5.8 3.4C14.1 6.2 15.6 5 17.8 5c3.6 0 5.3 3.9 3.7 7C19 16.4 12 21 12 21z"/></svg> Dibuat buat pemula juga</span></div>
 </section>
+
+<div class="tabsWrap"><nav class="tabs" id="tabs">
+  <button data-tab="swap" class="sel"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 20l4-4-4-4"/><path d="M21 16H7"/></svg>Swap</button>
+  <button data-tab="pump"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15c5-4 7-9 7-13-4 0-9 2-13 7l-3 7 7-3z"/><circle cx="14.5" cy="9.5" r="1.8"/><path d="M5 15c-1.5 1-2.5 3-3 6 3-.5 5-1.5 6-3"/></svg>Pump.fun</button>
+  <button data-tab="launch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>Launch</button>
+  <button data-tab="portfolio"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.2" fill="currentColor"/></svg>Portofolio</button>
+</nav></div>
+
 <main>
-  <div>
+<!-- ============ SWAP ============ -->
+<section class="panel sel" id="panel-swap">
+  <div class="grid">
     <div class="card">
-      <h2>💱 Swap</h2>
-      <p class="sub">Kamu tanda tangan sendiri di wallet (Phantom / Bitget / Solflare). Uang tidak pernah lewat kami.</p>
-      <label>Kamu bayar</label>
+      <h2>Tukar token Solana</h2>
+      <p class="sub">Pilih tokennya, masukin jumlahnya, cek kursnya. Nanti wallet-mu (Phantom / Bitget / Solflare) yang minta tanda tangan — uangmu nggak pernah mampir ke kami.</p>
+      <label>Yang kamu kasih</label>
       <div class="row">
-        <div class="box"><input id="inAmt" type="number" min="0" step="any" placeholder="0.0" inputmode="decimal">
+        <div class="box"><input id="inAmt" type="text" min="0" step="any" placeholder="0,0" inputmode="decimal">
           <div class="bal" id="inBal"></div></div>
         <div class="tok" id="inTok"></div>
       </div>
       <div class="chips" id="inChips"></div>
       <div class="flip"><button id="flipBtn" title="Tukar arah">⇅</button></div>
-      <label>Kamu terima</label>
+      <label>Yang kamu dapat</label>
       <div class="row">
-        <div class="box"><input id="outAmt" type="text" placeholder="0.0" readonly>
+        <div class="box"><input id="outAmt" type="text" placeholder="0,0" readonly>
           <div class="bal" id="outUsd"></div></div>
         <div class="tok" id="outTok"></div>
       </div>
-      <label>Cari token tujuan / tempel alamat kontrak</label>
-      <input id="search" placeholder="Contoh: BONK, WIF, atau tempel mint address…">
-      <div id="results"></div>
+      <label>Cari token, atau tempel alamat kontraknya</label>
+      <input type="text" id="search" placeholder="Misal: BONK, WIF, atau tempel mint address-nya">
+      <div class="results" id="results"></div>
       <div class="chips" id="outChips"></div>
-      <label>Slippage</label>
-      <div class="slip" id="slipRow">
+      <label>Toleransi harga berubah (slippage)</label>
+      <div class="seg" id="slipRow">
         <button data-bps="50">0,5%</button>
         <button data-bps="100" class="sel">1%</button>
         <button data-bps="300">3%</button>
         <button data-bps="1000">10%</button>
       </div>
-      <div id="quoteBox"></div>
-      <button id="swapBtn" disabled>Connect wallet dulu</button>
-      <div id="status"></div>
+      <div class="quoteBox" id="quoteBox"></div>
+      <button class="bigBtn" id="swapBtn" disabled>Sambungkan wallet dulu ya</button>
+      <div class="status" id="status"></div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="chartHead">
+          <div>
+            <div class="chartTitle" id="chartTitle">Grafik harga</div>
+            <div class="chartPrice" id="chartPrice">—</div>
+            <div class="chartChange" id="chartChange"></div>
+          </div>
+          <div class="tf" id="tfRow">
+            <button data-tf="day30">30H</button>
+            <button data-tf="hour48" class="sel">48J</button>
+            <button data-tf="min24">24J</button>
+          </div>
+        </div>
+        <canvas class="chart" id="chart"></canvas>
+        <div class="chartMsg" id="chartMsg"></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>Lagi ramai di Solana</h2>
+        <p class="sub">Token yang lagi banyak ditradingkan orang. Ketuk satu, langsung siap tukar. Datanya hidup, diperbarui tiap menit.</p>
+        <div class="trend" id="trendList"><p class="sub">Sebentar, lagi ngambil data token yang lagi ramai…</p></div>
+      </div>
     </div>
   </div>
-  <div>
+</section>
+
+<!-- ============ PUMP.FUN ============ -->
+<section class="panel" id="panel-pump">
+  <div class="grid gridPump">
     <div class="card">
-      <div class="chartHead">
-        <div>
-          <div id="chartTitle">📈 Chart</div>
-          <div id="chartPrice">—</div>
-          <div id="chartChange"></div>
-        </div>
-        <div class="tf" id="tfRow">
-          <button data-tf="day30">30H</button>
-          <button data-tf="hour48" class="sel">48J</button>
-          <button data-tf="min24">24J</button>
+      <h2>Memecoin Pump.fun</h2>
+      <p class="sub">Coin yang baru lahir, yang lagi ramai, dan yang sudah lulus (graduated) ke PumpSwap. Ketuk coin-nya buat lihat detail dan beli/jual. Daftarnya nyegerin sendiri tiap 30 detik, kamu santai aja.</p>
+      <label>Cari coin, atau tempel mint address-nya</label>
+      <input type="text" id="pumpSearch" placeholder="Misal: nama coin, ticker, atau mint …pump">
+      <div class="results" id="pumpResults"></div>
+      <label>Mau lihat yang mana?</label>
+      <div class="seg" id="pumpFilter">
+        <button data-f="baru" class="sel">Baru lahir</button>
+        <button data-f="trending">Lagi ramai</button>
+        <button data-f="graduated">Sudah lulus</button>
+      </div>
+      <div class="trend" id="pumpList"><p class="sub">Sebentar, lagi ngumpulin coin Pump.fun terbaru…</p></div>
+      <div class="status" id="pumpListStatus"></div>
+    </div>
+    <div class="sticky">
+      <div class="card" id="pumpDetailCard">
+        <div id="pumpEmpty" class="empty">Pilih satu coin dari daftar ya.<br>Nanti detail, grafik, dan tombol beli/jualnya muncul di sini.</div>
+        <div id="pumpDetail" style="display:none">
+          <div class="chartHead">
+            <div style="display:flex;gap:12px;align-items:center;min-width:0">
+              <img id="pdIcon" alt="" style="width:52px;height:52px;border-radius:50%;background:#26335a;flex:none">
+              <div style="min-width:0">
+                <div class="chartTitle" id="pdTitle">—</div>
+                <div class="sub" id="pdSub" style="margin:0">—</div>
+              </div>
+            </div>
+            <div style="text-align:right">
+              <div class="chartPrice" id="pdPrice" style="font-size:21px">—</div>
+              <div class="chartChange" id="pdChange"></div>
+            </div>
+          </div>
+          <div id="pdProgWrap">
+            <div class="prog"><i id="pdProgBar" style="width:0%"></i></div>
+            <div class="progLbl" id="pdProgLbl"></div>
+          </div>
+          <div class="statGrid" id="pdStats"></div>
+          <div class="warnBox" id="pdWarn"></div>
+          <canvas class="chart" id="pdChart" style="height:190px"></canvas>
+          <div class="chartMsg" id="pdChartMsg"></div>
+          <div class="tf" id="pdTfRow" style="margin-top:8px">
+            <button data-tf="min24" class="sel">24J</button>
+            <button data-tf="hour48">48J</button>
+            <button data-tf="day30">30H</button>
+          </div>
+          <div class="mintRow"><span id="pdMint"></span><button id="pdCopy">Copy</button></div>
+          <div class="extLinks" id="pdLinks"></div>
+
+          <label style="margin-top:20px">Beli / jual coin ini</label>
+          <div class="seg" id="tradeMode">
+            <button data-m="buy" class="selBuy">Beli</button>
+            <button data-m="sell">Jual</button>
+          </div>
+          <div id="buyBox">
+            <label>Mau beli pakai berapa SOL?</label>
+            <div class="box"><input id="buyAmt" type="text" min="0" step="any" placeholder="0,0" inputmode="decimal">
+              <div class="bal" id="buyBal"></div></div>
+            <div class="chips" id="buyChips"></div>
+          </div>
+          <div id="sellBox" style="display:none">
+            <label>Mau jual berapa persen dari saldo coin ini?</label>
+            <div class="seg" id="sellPct">
+              <button data-p="25">25%</button>
+              <button data-p="50">50%</button>
+              <button data-p="75">75%</button>
+              <button data-p="100" class="sel">100%</button>
+            </div>
+            <div class="bal" id="sellBal" style="margin-top:8px"></div>
+          </div>
+          <div class="twoCol">
+            <div><label>Toleransi harga (%)</label><input type="text" id="tradeSlip" value="10" min="0" max="99" step="any" inputmode="decimal"></div>
+            <div><label>Biaya prioritas (SOL)</label><input type="text" id="tradePrio" value="0,0005" min="0" step="any" inputmode="decimal"></div>
+          </div>
+          <div class="quoteBox" id="tradeQuote"></div>
+          <button class="bigBtn buy" id="tradeBtn" disabled>Sambungkan wallet dulu ya</button>
+          <button class="ghostBtn" id="tradeJupBtn">Atau tukar lewat Jupiter aja (tab Swap)</button>
+          <div class="status" id="tradeStatus"></div>
         </div>
       </div>
-      <canvas id="chart"></canvas>
-      <div id="chartMsg"></div>
-    </div>
-    <div class="card" style="margin-top:16px">
-      <h2>🔥 Token Trending di Solana</h2>
-      <p class="sub">Klik token buat langsung siap swap. Data live, diperbarui tiap menit.</p>
-      <div class="trend" id="trendList"><p class="sub">Memuat token trending…</p></div>
     </div>
   </div>
+</section>
+
+<!-- ============ LAUNCH ============ -->
+<section class="panel" id="panel-launch">
+  <div class="grid">
+    <div class="card">
+      <h2>Launch token kamu di Pump.fun</h2>
+      <p class="sub">Isi pelan-pelan, cek ringkasan biayanya, baru konfirmasi. Tokennya dibuat langsung dari wallet kamu — kamu yang tanda tangan, kamu creator-nya. Nggak buru-buru, form ini nggak lari.</p>
+      <label>Gambar tokennya *</label>
+      <div class="imgDrop" id="imgDrop">
+        <img id="imgPreview" alt="" style="display:none">
+        <div id="imgDropTxt">Ketuk buat pilih gambar<br><small>PNG / JPG / GIF / WEBP, maks 5 MB. Yang kotak 1:1 paling enak dilihat.</small></div>
+      </div>
+      <input type="file" id="launchImg" accept="image/png,image/jpeg,image/gif,image/webp" style="display:none">
+      <div class="twoCol">
+        <div><label>Nama tokennya *</label><input type="text" id="launchName" maxlength="32" placeholder="Misal: Kucing Sukses"></div>
+        <div><label>Ticker-nya *</label><input type="text" id="launchSymbol" maxlength="10" placeholder="Misal: SUKSES"></div>
+      </div>
+      <label>Ceritanya apa?</label>
+      <textarea id="launchDesc" maxlength="500" placeholder="Ceritain coin kamu dengan bahasa sendiri… (maks 500 karakter)"></textarea>
+      <div class="twoCol">
+        <div><label>Twitter / X (kalau ada)</label><input type="url" id="launchTwitter" placeholder="https://x.com/…"></div>
+        <div><label>Telegram (kalau ada)</label><input type="url" id="launchTelegram" placeholder="https://t.me/…"></div>
+      </div>
+      <label>Website (kalau ada)</label>
+      <input type="url" id="launchWebsite" placeholder="https://…">
+      <label>Beli coin sendiri pas launch (SOL)</label>
+      <div class="box"><input id="launchDevBuy" type="text" min="0" step="any" value="0,1" inputmode="decimal">
+        <div class="bal" id="launchBal"></div></div>
+      <div class="chips" id="launchChips"></div>
+      <div class="twoCol">
+        <div><label>Toleransi harga (%)</label><input type="text" id="launchSlip" value="10" min="0" max="99" step="any" inputmode="decimal"></div>
+        <div><label>Biaya prioritas (SOL)</label><input type="text" id="launchPrio" value="0,0005" min="0" step="any" inputmode="decimal"></div>
+      </div>
+      <div class="quoteBox" id="launchQuote" style="display:block"></div>
+      <button class="bigBtn" id="launchBtn" disabled>Sambungkan wallet dulu ya</button>
+      <div class="status" id="launchStatus"></div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>Sebelum launch, baca ini dulu ya</h2>
+        <p class="sub" style="line-height:1.8">
+          • Biayanya kira-kira <b>0,02 SOL</b> buat jaringan Pump.fun, ditambah <b>0,5% dari dev buy</b> buat PumpPortal, ditambah biaya prioritas yang kamu atur sendiri. Angka pastinya selalu kami tampilkan sebelum kamu konfirmasi, nggak ada biaya siluman.<br>
+          • Beli coin sendiri pas launch itu wajar, tapi jangan kebanyakan. Makin besar porsi di tanganmu, makin curiga pembeli lain — dan kecurigaan itu kelihatan di data.<br>
+          • Alamat mint-nya dibuat acak di browser kamu, jadi nggak berakhiran "pump". Itu cuma soal gaya, bukan syarat.<br>
+          • Gambar, nama, dan deskripsi diupload permanen ke IPFS Pump.fun. Sekali launch, <b>nggak bisa diedit lagi</b>. Cek ejaannya pelan-pelan ya.<br>
+          • Launch bukan jaminan ada yang beli. Tanpa komunitas, coin bisa sepi dan harganya jatuh ke nol. Pakai uang yang memang siap hilang.<br>
+          • Jangan pakai nama/logo brand orang lain, dan jangan janjiin profit ke pembeli. Itu bisa jadi urusan hukum beneran.
+        </p>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>Habis launch, terus ngapain?</h2>
+        <p class="sub" style="line-height:1.8">
+          1. Bagikan link coin kamu (muncul begitu launch berhasil) ke komunitasmu.<br>
+          2. Pantau bonding curve-nya. Kalau market cap tembus kisaran ±$69 ribu, coin-mu lulus ke PumpSwap dan likuiditasnya terkunci di sana.<br>
+          3. Beli/jual coin sendiri juga bisa dari tab Pump.fun di sini.<br>
+          4. Fee creator dari Pump.fun bisa kamu klaim di situs Pump.fun pakai wallet yang sama.<br>
+          5. Ingat hasil riset kami: yang viral itu maraton 1–3 hari, bukan ledakan 10 menit. Siapkan tenaga buat hari kedua dan ketiga.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PORTOFOLIO ============ -->
+<section class="panel" id="panel-portfolio">
+  <div class="grid">
+    <div class="card">
+      <h2>Isi wallet kamu</h2>
+      <p class="sub" id="portSub">Sambungkan wallet buat lihat saldo SOL dan semua token yang kamu pegang. Ketuk tokennya kalau mau langsung jual.</p>
+      <div class="statGrid" id="portStats" style="grid-template-columns:repeat(2,1fr)"></div>
+      <div class="trend" id="portList"></div>
+      <button class="ghostBtn" id="portRefresh" style="display:none">Segarkan saldo</button>
+      <div class="status" id="portStatus"></div>
+    </div>
+    <div class="card">
+      <h2>Soal keamanan, jujur-jujuran</h2>
+      <p class="sub" style="line-height:1.8">
+        • Dana, seed phrase, dan private key kamu <b>nggak pernah mampir ke kami</b>. Nggak ada server yang nyimpan itu semua.<br>
+        • Setiap transaksi kami siapkan, tapi <b>kamu sendiri</b> yang tanda tangan di wallet. Tanpa tanda tanganmu, nggak ada yang bergerak.<br>
+        • Sebelum approve pop-up wallet, cek jumlahnya sekali lagi. Kalau beda dari yang kamu pencet di sini, batalin aja — nggak usah sungkan.<br>
+        • Memecoin itu berisiko banget: rug pull dan harga ke nol kejadian tiap hari. Makanya kami kasih peringatan top holder dan likuiditas di detail tiap coin, dibaca ya.<br>
+        • Ini bukan saran keuangan. Riset sendiri, pakai uang dingin, masuk kecil dulu.
+      </p>
+    </div>
+  </div>
+</section>
 </main>
-<p class="note">Non-custodial: situs ini tidak menyimpan dana atau kunci siapa pun. Harga, rute swap dari Jupiter; chart dan trending dari GeckoTerminal/DexScreener. Trading token berisiko tinggi — harga bisa jatuh ke nol, token trending terutama. Ini bukan saran keuangan, DYOR.</p>
+<p class="note"><b>NekoSwap</b> dibuat biar trading memecoin terasa gampang, bukan menakutkan. Dana dan kunci kamu tetap di wallet kamu — kami nggak nyimpan apa pun. Harga dan rute tukar dari Jupiter, data coin dari Jupiter/GeckoTerminal, transaksi Pump.fun disiapkan lewat PumpPortal lalu kamu tanda tangani sendiri. Angka progress bonding curve itu estimasi dari market cap, bukan data resmi. Terakhir, yang paling penting: memecoin bisa jatuh ke nol, jadi jangan masuk pakai uang yang kamu butuhkan. Ini bukan saran keuangan.</p>
+
+<div class="modalWrap" id="modalWrap">
+  <div class="modal">
+    <h3 id="modalTitle">Konfirmasi</h3>
+    <div class="body" id="modalBody"></div>
+    <div class="modalBtns">
+      <button id="modalCancel">Batal</button>
+      <button id="modalOk">Ya, lanjut</button>
+    </div>
+  </div>
+</div>
 
 <script type="module">
-import { Connection, VersionedTransaction, PublicKey } from "https://esm.sh/@solana/web3.js@1.95.3";
+import { Connection, VersionedTransaction, PublicKey, Keypair } from "https://esm.sh/@solana/web3.js@1.95.3";
 
+// ================= konstanta & state =================
 const JUP = "https://lite-api.jup.ag";
+const GECKO = "https://api.geckoterminal.com/api/v2";
+const PUMPPORTAL = "https://pumpportal.fun/api/trade-local";
 const RPC = "https://api.mainnet-beta.solana.com";
-const SOL = { id:"So11111111111111111111111111111111111111112", symbol:"SOL", name:"Solana", decimals:9,
+const SOL_MINT = "So11111111111111111111111111111111111111112";
+const TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
+const TOKEN2022_PROGRAM = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
+const GRAD_MCAP_USD = 69000; // kisaran market cap saat bonding curve Pump.fun penuh (estimasi)
+const SOL = { id:SOL_MINT, symbol:"SOL", name:"Solana", decimals:9,
   icon:"https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/So11111111111111111111111111111111111111112/logo.png", usdPrice:null };
 const POPULAR = [
   SOL,
@@ -181,20 +433,183 @@ const POPULAR = [
   { id:"EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm", symbol:"WIF", name:"dogwifhat", decimals:6, icon:"https://static.datapi.jup.ag/token-icons/485a5bf35f136e6a00400c38e1f9a40dd1289c98bbe52eed6da47378f065c4bc.webp" },
 ];
 
-let inToken = SOL, outToken = POPULAR[2];
-let provider = null, walletAddr = null, slippageBps = 100, lastQuote = null, quoteTimer = null;
-let chartTf = "hour48";
+const state = {
+  tab: "swap",
+  provider: null, walletAddr: null,
+  solBalance: null, solPrice: null,
+  balances: new Map(), // mint -> {ui, decimals}
+  inToken: SOL, outToken: POPULAR[2],
+  slippageBps: 100, lastQuote: null,
+  chartTf: "hour48", pdTf: "min24",
+  pumpFilter: "baru", pumpToken: null, tradeMode: "buy", sellPct: 100,
+  launchFile: null, busy: false,
+};
 
 const $ = id => document.getElementById(id);
-const fmt = (n, d=6) => Number(n).toLocaleString("id-ID", { maximumFractionDigits: d });
-const fmtPrice = p => p == null || isNaN(p) ? "—" : "$" + (p >= 1 ? fmt(p, 4) : p >= 0.01 ? fmt(p, 5) : fmt(p, 8));
-const short = a => a.slice(0,4) + "…" + a.slice(-4);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = (n, d=6) => n == null || isNaN(n) ? "—" : Number(n).toLocaleString("id-ID", { maximumFractionDigits: d });
+const fmtUsd = n => n == null || isNaN(n) ? "—" : "$" + fmt(n, n >= 100 ? 0 : 2);
+const fmtCompactUsd = n => {
+  if (n == null || isNaN(n)) return "—";
+  const a = Math.abs(n);
+  if (a >= 1e9) return "$" + fmt(n/1e9, 2) + " M";
+  if (a >= 1e6) return "$" + fmt(n/1e6, 2) + " jt";
+  if (a >= 1e3) return "$" + fmt(n/1e3, 1) + " rb";
+  return "$" + fmt(n, 0);
+};
+const fmtPrice = p => p == null || isNaN(p) || p <= 0 ? "—" :
+  "$" + (p >= 1 ? fmt(p, 4) : p >= 0.01 ? fmt(p, 5) : p >= 0.0001 ? fmt(p, 7) : fmt(p, 10));
+const fmtPct = n => n == null || isNaN(n) ? "—" : (n >= 0 ? "▲ " : "▼ ") + fmt(Math.abs(n), 1) + "%";
+const short = a => a ? a.slice(0,4) + "…" + a.slice(-4) : "";
+const parseNum = v => { const n = parseFloat(String(v ?? "").replace(",", ".")); return isNaN(n) ? NaN : n; };
+function ageText(iso){
+  if (!iso) return "";
+  const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  if (s < 60) return Math.floor(s) + " dtk";
+  if (s < 3600) return Math.floor(s/60) + " mnt";
+  if (s < 86400) return Math.floor(s/3600) + " jam";
+  return Math.floor(s/86400) + " hari";
+}
+function setStatus(id, kind, html){ const s = $(id); if (!s) return; s.className = "status " + kind; s.innerHTML = html; }
+function clearStatus(id){ const s = $(id); if (s){ s.className = "status"; s.innerHTML = ""; } }
+async function fetchJson(url, opts){
+  const r = await fetch(url, opts);
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
 
-function setStatus(kind, html){ const s=$("status"); s.className=kind; s.innerHTML=html; }
-function tokHtml(t){ return `${t.icon?`<img src="${t.icon}" onerror="this.remove()">`:""}<b>${t.symbol}</b>`; }
-function renderTokens(){ $("inTok").innerHTML = tokHtml(inToken); $("outTok").innerHTML = tokHtml(outToken); }
-function selectOut(t){ outToken = t; renderTokens(); scheduleQuote(); loadChart(); }
+// modal konfirmasi (promise)
+let modalResolve = null;
+function confirmModal(title, bodyHtml, okText){
+  $("modalTitle").textContent = title;
+  $("modalBody").innerHTML = bodyHtml;
+  $("modalOk").textContent = okText || "Ya, lanjut";
+  $("modalWrap").classList.add("open");
+  return new Promise(res => { modalResolve = res; });
+}
+function closeModal(v){ $("modalWrap").classList.remove("open"); if (modalResolve){ modalResolve(v); modalResolve = null; } }
+$("modalCancel").onclick = () => closeModal(false);
+$("modalOk").onclick = () => closeModal(true);
+$("modalWrap").addEventListener("click", e => { if (e.target === $("modalWrap")) closeModal(false); });
 
+// ================= tab =================
+$("tabs").querySelectorAll("button").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+function switchTab(tab){
+  state.tab = tab;
+  $("tabs").querySelectorAll("button").forEach(x => x.classList.toggle("sel", x.dataset.tab === tab));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("sel", p.id === "panel-" + tab));
+  if (tab === "pump") loadPumpList();
+  if (tab === "portfolio") renderPortfolio();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ================= wallet =================
+function getProvider(){
+  if (window.phantom?.solana) return window.phantom.solana;
+  if (window.bitkeep?.solana) return window.bitkeep.solana;
+  if (window.solflare) return window.solflare;
+  if (window.solana) return window.solana;
+  return null;
+}
+$("connectBtn").onclick = async () => {
+  if (state.walletAddr){
+    try { await state.provider?.disconnect?.(); } catch {}
+    state.walletAddr = null; state.provider = null; state.solBalance = null; state.balances.clear();
+    $("connectBtn").textContent = "Sambungkan wallet";
+    $("connectBtn").classList.remove("on");
+    onWalletChange();
+    return;
+  }
+  const provider = getProvider();
+  if (!provider){
+    setStatus("status", "err", "Wallet Solana-nya belum ketemu. Coba buka halaman ini dari browser di dalam aplikasi Phantom / Bitget / Solflare ya, itu cara paling gampangnya.");
+    switchTab("swap");
+    return;
+  }
+  try {
+    const resp = await provider.connect();
+    state.provider = provider;
+    state.walletAddr = (resp.publicKey || provider.publicKey).toString();
+    $("connectBtn").textContent = "Wallet: " + short(state.walletAddr);
+    $("connectBtn").classList.add("on");
+    setStatus("status", "ok", "Wallet nyambung: <b>" + esc(short(state.walletAddr)) + "</b>. Santai, dana tetap di wallet kamu. Ketuk tombol wallet lagi kalau mau putuskan.");
+    onWalletChange();
+  } catch (e) { setStatus("status", "err", "Nyambungin walletnya gagal atau kamu batalkan: " + esc(e.message || e)); }
+};
+function onWalletChange(){
+  const hs = $("heroSub");
+  if (hs) hs.textContent = state.walletAddr
+    ? "Wallet sudah nyambung. Mau tukar token, berburu coin Pump.fun, atau launch token sendiri? Pelan-pelan aja, cek dulu sebelum tanda tangan."
+    : "Nggak perlu daftar, nggak perlu titip dana ke kami. Tukar token Solana, beli/jual coin Pump.fun, sampai launch token sendiri — semuanya kamu yang tanda tangan di wallet-mu. Kami cuma bantu siapkan transaksinya.";
+  refreshBalances();
+  scheduleQuote();
+  updateTradeUi();
+  updateLaunchUi();
+  renderPortfolio();
+}
+async function refreshBalances(){
+  if (!state.walletAddr){
+    $("inBal").textContent = ""; $("buyBal").textContent = ""; $("launchBal").textContent = "";
+    updateSellBal();
+    return;
+  }
+  try {
+    const conn = new Connection(RPC);
+    const owner = new PublicKey(state.walletAddr);
+    const [lamports, tokA, tokB] = await Promise.all([
+      conn.getBalance(owner),
+      conn.getParsedTokenAccountsByOwner(owner, { programId: new PublicKey(TOKEN_PROGRAM) }).catch(() => ({ value: [] })),
+      conn.getParsedTokenAccountsByOwner(owner, { programId: new PublicKey(TOKEN2022_PROGRAM) }).catch(() => ({ value: [] })),
+    ]);
+    state.solBalance = lamports / 1e9;
+    state.balances.clear();
+    for (const acc of [...tokA.value, ...tokB.value]){
+      const info = acc.account.data.parsed.info;
+      const ui = info.tokenAmount.uiAmount || 0;
+      if (ui > 0) state.balances.set(info.mint, { ui, decimals: info.tokenAmount.decimals });
+    }
+    const balTxt = "Saldo SOL kamu: " + fmt(state.solBalance, 4);
+    $("inBal").textContent = balTxt; $("buyBal").textContent = balTxt; $("launchBal").textContent = balTxt;
+    updateSellBal();
+    if (state.tab === "portfolio") renderPortfolio();
+  } catch { /* RPC lagi sibuk, abaikan */ }
+}
+async function signAndSend(tx, extraSigners){
+  if (extraSigners?.length) tx.sign(extraSigners);
+  let signature;
+  if (state.provider.signAndSendTransaction){
+    const res = await state.provider.signAndSendTransaction(tx);
+    signature = res.signature || res;
+  } else {
+    const signed = await state.provider.signTransaction(tx);
+    const conn = new Connection(RPC);
+    signature = await conn.sendRawTransaction(signed.serialize(), { skipPreflight: false });
+  }
+  return signature;
+}
+async function confirmSig(signature){
+  const conn = new Connection(RPC);
+  for (let i = 0; i < 45; i++){
+    const st = await conn.getSignatureStatuses([signature]).catch(() => null);
+    const v = st?.value?.[0];
+    if (v?.err) throw new Error("Transaksinya gagal di jaringan: " + JSON.stringify(v.err));
+    if (v?.confirmationStatus === "confirmed" || v?.confirmationStatus === "finalized") return;
+    await new Promise(r => setTimeout(r, 2000));
+  }
+  throw new Error("Transaksinya sudah terkirim, tapi konfirmasinya lama. Cek dulu di Solscan ya sebelum coba lagi, biar nggak dobel.");
+}
+async function fetchSolPrice(){
+  try {
+    const list = await fetchJson(`${JUP}/tokens/v2/search?query=${SOL_MINT}`);
+    const t = list.find(x => x.id === SOL_MINT) || list[0];
+    if (t?.usdPrice){ state.solPrice = t.usdPrice; SOL.usdPrice = t.usdPrice; }
+  } catch {}
+}
+
+// ================= swap Jupiter =================
+function tokHtml(t){ return `${t.icon ? `<img src="${esc(t.icon)}" onerror="this.remove()">` : ""}<b>${esc(t.symbol)}</b>`; }
+function renderTokens(){ $("inTok").innerHTML = tokHtml(state.inToken); $("outTok").innerHTML = tokHtml(state.outToken); }
+function selectOut(t){ state.outToken = t; renderTokens(); scheduleQuote(); loadChart(); }
 function chips(el, pick){
   el.innerHTML = "";
   POPULAR.forEach(t => {
@@ -204,130 +619,137 @@ function chips(el, pick){
     el.appendChild(b);
   });
 }
-chips($("inChips"), t => { inToken = t; renderTokens(); scheduleQuote(); });
+chips($("inChips"), t => { state.inToken = t; renderTokens(); scheduleQuote(); });
 chips($("outChips"), t => selectOut(t));
 renderTokens();
-
-$("flipBtn").onclick = () => { [inToken, outToken] = [outToken, inToken]; renderTokens(); scheduleQuote(); loadChart(); };
+$("flipBtn").onclick = () => { [state.inToken, state.outToken] = [state.outToken, state.inToken]; renderTokens(); scheduleQuote(); loadChart(); };
 $("slipRow").querySelectorAll("button").forEach(b => b.onclick = () => {
   $("slipRow").querySelectorAll("button").forEach(x => x.classList.remove("sel"));
-  b.classList.add("sel"); slippageBps = +b.dataset.bps; scheduleQuote();
+  b.classList.add("sel"); state.slippageBps = +b.dataset.bps; scheduleQuote();
 });
 $("inAmt").addEventListener("input", scheduleQuote);
 
-// ---------- pencarian token ----------
-let searchTimer = null;
-$("search").addEventListener("input", e => {
-  clearTimeout(searchTimer);
-  const q = e.target.value.trim();
-  if (q.length < 2){ $("results").style.display = "none"; return; }
-  searchTimer = setTimeout(async () => {
-    try {
-      const r = await fetch(`${JUP}/tokens/v2/search?query=${encodeURIComponent(q)}`);
-      const list = (await r.json()).slice(0, 8);
-      const box = $("results");
-      box.innerHTML = list.length ? "" : `<div class="res"><span class="mt">Token tidak ditemukan</span></div>`;
-      list.forEach(t => {
-        const d = document.createElement("div");
-        d.className = "res";
-        d.innerHTML = `${t.icon?`<img src="${t.icon}" onerror="this.remove()">`:""}
-          <div><div class="nm">${t.symbol}</div><div class="mt">${t.name} · ${short(t.id)}</div></div>
-          <div class="pr">${t.usdPrice ? fmtPrice(t.usdPrice) : ""}<div class="mt">${t.liquidity ? "Likuiditas $" + fmt(t.liquidity, 0) : ""}</div></div>`;
-        d.onclick = () => {
-          box.style.display = "none"; $("search").value = "";
-          selectOut({ id:t.id, symbol:t.symbol, name:t.name, decimals:t.decimals, icon:t.icon, usdPrice:t.usdPrice });
-        };
-        box.appendChild(d);
-      });
-      box.style.display = "block";
-    } catch { /* abaikan */ }
-  }, 350);
-});
+function tokenSearch(inputId, resultsId, onPick){
+  let timer = null;
+  $(inputId).addEventListener("input", e => {
+    clearTimeout(timer);
+    const q = e.target.value.trim();
+    if (q.length < 2){ $(resultsId).style.display = "none"; return; }
+    timer = setTimeout(async () => {
+      try {
+        const list = (await fetchJson(`${JUP}/tokens/v2/search?query=${encodeURIComponent(q)}`)).slice(0, 8);
+        const box = $(resultsId);
+        box.innerHTML = list.length ? "" : `<div class="res"><span class="mt">Hmm, tokennya nggak ketemu. Cek lagi ejaannya ya.</span></div>`;
+        list.forEach(t => {
+          const d = document.createElement("div");
+          d.className = "res";
+          d.innerHTML = `${t.icon ? `<img src="${esc(t.icon)}" onerror="this.remove()">` : ""}
+            <div><div class="nm">${esc(t.symbol)}${t.launchpad === "pump.fun" ? '<span class="pill curve">PUMP.FUN</span>' : ""}</div>
+            <div class="mt">${esc(t.name)} · ${esc(short(t.id))}</div></div>
+            <div class="pr">${t.usdPrice ? fmtPrice(t.usdPrice) : ""}<div class="mt">${t.liquidity ? "Likuiditas " + fmtCompactUsd(t.liquidity) : ""}</div></div>`;
+          d.onclick = () => { box.style.display = "none"; $(inputId).value = ""; onPick(t); };
+          box.appendChild(d);
+        });
+        box.style.display = "block";
+      } catch { /* abaikan */ }
+    }, 350);
+  });
+}
+tokenSearch("search", "results", t => selectOut(normalizeJup(t)));
+tokenSearch("pumpSearch", "pumpResults", t => selectPumpToken(normalizeJup(t), true));
 
-// ---------- quote ----------
+function normalizeJup(t){
+  return {
+    id: t.id, symbol: t.symbol, name: t.name, decimals: t.decimals ?? 6, icon: t.icon || null,
+    usdPrice: t.usdPrice ?? null, mcap: t.mcap ?? t.fdv ?? null, liquidity: t.liquidity ?? null,
+    holderCount: t.holderCount ?? null, createdAt: t.createdAt || t.firstPool?.createdAt || null,
+    launchpad: t.launchpad || null, audit: t.audit || null, dev: t.dev || null,
+    stats5m: t.stats5m || null, stats1h: t.stats1h || null, stats6h: t.stats6h || null, stats24h: t.stats24h || null,
+    graduated: false, source: "jupiter",
+  };
+}
+
+let quoteTimer = null;
 function scheduleQuote(){ clearTimeout(quoteTimer); quoteTimer = setTimeout(getQuote, 400); }
 async function getQuote(){
-  lastQuote = null;
-  const amt = parseFloat($("inAmt").value);
+  state.lastQuote = null;
+  const amt = parseNum($("inAmt").value);
   const btn = $("swapBtn");
-  if (!amt || amt <= 0 || inToken.id === outToken.id){
+  if (!amt || amt <= 0 || state.inToken.id === state.outToken.id){
     $("outAmt").value = ""; $("quoteBox").style.display = "none";
-    btn.disabled = true; btn.textContent = walletAddr ? "Masukin jumlah dulu" : "Connect wallet dulu";
+    btn.disabled = true; btn.textContent = state.walletAddr ? "Masukin jumlahnya dulu" : "Sambungkan wallet dulu ya";
     return;
   }
-  const raw = Math.floor(amt * 10 ** inToken.decimals);
+  const raw = Math.floor(amt * 10 ** state.inToken.decimals);
   try {
-    const r = await fetch(`${JUP}/swap/v1/quote?inputMint=${inToken.id}&outputMint=${outToken.id}&amount=${raw}&slippageBps=${slippageBps}`);
-    const q = await r.json();
-    if (!q.outAmount) throw new Error(q.error || "Tidak ada rute swap untuk pasangan ini");
-    lastQuote = q;
-    const out = Number(q.outAmount) / 10 ** outToken.decimals;
-    const minOut = Number(q.otherAmountThreshold) / 10 ** outToken.decimals;
+    const q = await fetchJson(`${JUP}/swap/v1/quote?inputMint=${state.inToken.id}&outputMint=${state.outToken.id}&amount=${raw}&slippageBps=${state.slippageBps}`);
+    if (!q.outAmount) throw new Error(q.error || "pasangan ini lagi nggak ada rutenya");
+    state.lastQuote = q;
+    const out = Number(q.outAmount) / 10 ** state.outToken.decimals;
+    const minOut = Number(q.otherAmountThreshold) / 10 ** state.outToken.decimals;
     $("outAmt").value = fmt(out, out < 1 ? 8 : 4);
-    $("outUsd").textContent = outToken.usdPrice ? "≈ $" + fmt(out * outToken.usdPrice, 2) : "";
+    $("outUsd").textContent = state.outToken.usdPrice ? "≈ " + fmtUsd(out * state.outToken.usdPrice) : "";
     const route = (q.routePlan || []).map(p => p.swapInfo.label).join(" → ");
     const impact = Math.abs(parseFloat(q.priceImpactPct || 0)) * 100;
     $("quoteBox").innerHTML =
-      `Kurs: <b>1 ${inToken.symbol} ≈ ${fmt(out / amt, 8)} ${outToken.symbol}</b><br>` +
-      `Minimal diterima: <b>${fmt(minOut, 6)} ${outToken.symbol}</b> (slippage ${slippageBps/100}%)<br>` +
-      `Price impact: <b>${fmt(impact, 3)}%</b>${impact > 5 ? " ⚠️ tinggi!" : ""}<br>` +
-      (route ? `Rute: <b>${route}</b>` : "");
+      `Kursnya kira-kira: <b>1 ${esc(state.inToken.symbol)} ≈ ${fmt(out / amt, 8)} ${esc(state.outToken.symbol)}</b><br>` +
+      `Paling sedikit kamu terima: <b>${fmt(minOut, 6)} ${esc(state.outToken.symbol)}</b> (toleransi ${fmt(state.slippageBps/100, 2)}%)<br>` +
+      `Geseran harga karena ukuran transaksimu: <b>${fmt(impact, 3)}%</b>${impact > 5 ? " — ini tinggi, hati-hati ya" : ""}<br>` +
+      (route ? `Lewat: <b>${esc(route)}</b>` : "");
     $("quoteBox").style.display = "block";
-    btn.disabled = !walletAddr;
-    btn.textContent = walletAddr ? `Swap ${inToken.symbol} → ${outToken.symbol}` : "Connect wallet dulu";
+    btn.disabled = !state.walletAddr;
+    btn.textContent = state.walletAddr ? `Tukar ${state.inToken.symbol} jadi ${state.outToken.symbol}` : "Sambungkan wallet dulu ya";
   } catch (e) {
     $("outAmt").value = ""; $("quoteBox").style.display = "none";
-    btn.disabled = true; btn.textContent = "Tidak ada rute";
-    setStatus("err", "Quote gagal: " + e.message);
+    btn.disabled = true; btn.textContent = "Rutenya lagi nggak ada";
+    setStatus("status", "err", "Kursnya gagal diambil: " + esc(e.message));
   }
 }
-
-// ---------- chart ----------
-$("tfRow").querySelectorAll("button").forEach(b => b.onclick = () => {
-  $("tfRow").querySelectorAll("button").forEach(x => x.classList.remove("sel"));
-  b.classList.add("sel"); chartTf = b.dataset.tf; loadChart();
-});
-async function loadChart(){
-  const t = outToken;
-  $("chartTitle").textContent = `📈 Chart ${t.symbol} / USD`;
-  $("chartPrice").textContent = "…"; $("chartChange").textContent = "";
-  $("chartMsg").style.display = "none"; $("chart").style.display = "block";
+$("swapBtn").onclick = async () => {
+  if (!state.lastQuote || !state.walletAddr || !state.provider || state.busy) return;
+  const btn = $("swapBtn");
+  state.busy = true;
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Sebentar, lagi nyiapin transaksinya…';
   try {
-    const pr = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${t.id}`);
-    let pairs = (await pr.json()).pairs || [];
-    pairs = pairs.filter(p => p.chainId === "solana" && p.baseToken.address === t.id);
-    pairs.sort((a,b) => ((b.liquidity||{}).usd||0) - ((a.liquidity||{}).usd||0));
-    if (!pairs.length) throw new Error("Belum ada pool likuiditas buat token ini");
-    const pair = pairs[0];
-    const price = parseFloat(pair.priceUsd);
-    const chg = (pair.priceChange || {}).h24;
-    $("chartPrice").textContent = fmtPrice(price);
-    if (chg != null){
-      $("chartChange").innerHTML = `<span class="${chg >= 0 ? "up" : "down"}">${chg >= 0 ? "▲" : "▼"} ${fmt(Math.abs(chg), 2)}% (24 jam)</span>`;
-    }
-    const tfMap = { min24:"minute?aggregate=15&limit=96", hour48:"hour?aggregate=1&limit=48", day30:"day?aggregate=1&limit=30" };
-    const or_ = await fetch(`https://api.geckoterminal.com/api/v2/networks/solana/pools/${pair.pairAddress}/ohlcv/${tfMap[chartTf]}`);
-    const list = ((await or_.json()).data?.attributes?.ohlcv_list || []).slice().reverse();
-    if (list.length < 2) throw new Error("Data chart belum cukup");
-    drawChart(list.map(c => c[4]));
+    const r = await fetch(`${JUP}/swap/v1/swap`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        quoteResponse: state.lastQuote,
+        userPublicKey: state.walletAddr,
+        wrapAndUnwrapSol: true,
+        dynamicComputeUnitLimit: true,
+        prioritizationFeeLamports: "auto"
+      })
+    });
+    const { swapTransaction, error } = await r.json();
+    if (!swapTransaction) throw new Error(error || "transaksinya gagal dibuat");
+    const tx = VersionedTransaction.deserialize(Uint8Array.from(atob(swapTransaction), c => c.charCodeAt(0)));
+    btn.innerHTML = '<span class="spin"></span>Cek pop-up wallet-mu ya…';
+    const signature = await signAndSend(tx);
+    setStatus("status", "info", `Sudah terkirim, lagi nunggu konfirmasi jaringan…<br><a href="https://solscan.io/tx/${signature}" target="_blank" rel="noopener">Lihat di Solscan</a>`);
+    await confirmSig(signature);
+    setStatus("status", "ok", `Beres, tukarannya berhasil.<br><a href="https://solscan.io/tx/${signature}" target="_blank" rel="noopener">Lihat transaksi di Solscan</a>`);
+    refreshBalances(); loadChart();
   } catch (e) {
-    $("chart").style.display = "none";
-    $("chartMsg").textContent = "Chart tidak tersedia: " + e.message;
-    $("chartMsg").style.display = "block";
-    if ($("chartPrice").textContent === "…") $("chartPrice").textContent = "—";
+    setStatus("status", "err", "Tukarannya gagal atau kamu batalkan: " + esc(e.message || e));
+  } finally {
+    state.busy = false; btn.disabled = false; scheduleQuote();
   }
-}
-function drawChart(closes){
-  const cv = $("chart"), dpr = window.devicePixelRatio || 1;
-  const W = cv.clientWidth, H = 230;
+};
+
+// ================= chart =================
+const TF_MAP = { min24:"minute?aggregate=15&limit=96", hour48:"hour?aggregate=1&limit=48", day30:"day?aggregate=1&limit=30" };
+function drawChart(cv, closes){
+  const dpr = window.devicePixelRatio || 1;
+  const W = cv.clientWidth || 320, H = cv.clientHeight || 230;
   cv.width = W * dpr; cv.height = H * dpr;
   const ctx = cv.getContext("2d"); ctx.scale(dpr, dpr);
-  const min = Math.min(...closes), max = Math.max(...closes), pad = (max - min) * 0.12 || max * 0.01;
+  const min = Math.min(...closes), max = Math.max(...closes), pad = (max - min) * 0.12 || max * 0.01 || 1;
   const lo = min - pad, hi = max + pad;
   const X = i => 6 + (W - 12) * i / (closes.length - 1);
   const Y = v => 10 + (H - 24) * (1 - (v - lo) / (hi - lo));
   const up = closes[closes.length-1] >= closes[0];
-  const col = up ? "#14f195" : "#ff5c7a";
+  const col = up ? "#39d98a" : "#ff7a6b";
   ctx.strokeStyle = "#ffffff14"; ctx.lineWidth = 1;
   for (let g = 1; g < 4; g++){ ctx.beginPath(); ctx.moveTo(0, H*g/4); ctx.lineTo(W, H*g/4); ctx.stroke(); }
   const grad = ctx.createLinearGradient(0, 0, 0, H);
@@ -341,25 +763,52 @@ function drawChart(closes){
   ctx.beginPath(); ctx.arc(lx, ly, 4, 0, 7); ctx.fillStyle = col; ctx.fill();
   ctx.beginPath(); ctx.arc(lx, ly, 8, 0, 7); ctx.strokeStyle = col + "66"; ctx.stroke();
 }
+async function chartCloses(mint, tf){
+  const pr = await fetchJson(`https://api.dexscreener.com/latest/dex/tokens/${mint}`);
+  let pairs = (pr.pairs || []).filter(p => p.chainId === "solana" && p.baseToken.address === mint);
+  pairs.sort((a,b) => ((b.liquidity||{}).usd||0) - ((a.liquidity||{}).usd||0));
+  if (!pairs.length) throw new Error("belum ada pool-nya (coin yang baru lahir memang sering belum punya grafik, itu normal)");
+  const pair = pairs[0];
+  const o = await fetchJson(`${GECKO}/networks/solana/pools/${pair.pairAddress}/ohlcv/${TF_MAP[tf]}`);
+  const list = (o.data?.attributes?.ohlcv_list || []).slice().reverse();
+  if (list.length < 2) throw new Error("data grafiknya belum cukup");
+  return { closes: list.map(c => c[4]), price: parseFloat(pair.priceUsd), chg24: (pair.priceChange || {}).h24 };
+}
+$("tfRow").querySelectorAll("button").forEach(b => b.onclick = () => {
+  $("tfRow").querySelectorAll("button").forEach(x => x.classList.remove("sel"));
+  b.classList.add("sel"); state.chartTf = b.dataset.tf; loadChart();
+});
+async function loadChart(){
+  const t = state.outToken;
+  $("chartTitle").textContent = `Grafik ${t.symbol} / USD`;
+  $("chartPrice").textContent = t.usdPrice ? fmtPrice(t.usdPrice) : "…";
+  $("chartChange").textContent = "";
+  $("chartMsg").style.display = "none"; $("chart").style.display = "block";
+  try {
+    const { closes, price, chg24 } = await chartCloses(t.id, state.chartTf);
+    if (price) $("chartPrice").textContent = fmtPrice(price);
+    if (chg24 != null) $("chartChange").innerHTML = `<span class="${chg24 >= 0 ? "up" : "down"}">${fmtPct(chg24)} (24 jam)</span>`;
+    drawChart($("chart"), closes);
+  } catch (e) {
+    $("chart").style.display = "none";
+    $("chartMsg").textContent = "Grafiknya belum ada: " + e.message;
+    $("chartMsg").style.display = "block";
+    if ($("chartPrice").textContent === "…") $("chartPrice").textContent = "—";
+  }
+}
 
-// ---------- trending ----------
+// ================= trending Solana (tab Swap) =================
 async function loadTrending(){
   try {
-    const r = await fetch("https://api.geckoterminal.com/api/v2/networks/solana/trending_pools?page=1");
-    const data = (await r.json()).data || [];
+    const data = (await fetchJson(`${GECKO}/networks/solana/trending_pools?page=1`)).data || [];
     const seen = new Set(), rows = [];
     for (const p of data){
       const mint = (p.relationships?.base_token?.data?.id || "").replace("solana_", "");
       if (!mint || seen.has(mint)) continue;
       seen.add(mint);
       const a = p.attributes;
-      rows.push({
-        mint, name: (a.name || "").split(" / ")[0],
-        price: parseFloat(a.base_token_price_usd),
-        chg: parseFloat(a.price_change_percentage?.h24),
-        vol: parseFloat(a.volume_usd?.h24),
-        liq: parseFloat(a.reserve_in_usd)
-      });
+      rows.push({ mint, name:(a.name || "").split(" / ")[0], price:parseFloat(a.base_token_price_usd),
+        chg:parseFloat(a.price_change_percentage?.h24), vol:parseFloat(a.volume_usd?.h24), liq:parseFloat(a.reserve_in_usd) });
       if (rows.length >= 8) break;
     }
     const box = $("trendList"); box.innerHTML = "";
@@ -367,103 +816,542 @@ async function loadTrending(){
       const b = document.createElement("button");
       b.className = "trow";
       b.innerHTML = `<span class="rank ${i < 3 ? "hot" : ""}">${i+1}</span>
-        <span><div class="nm">${t.name}</div><div class="mt">Vol 24j $${fmt(t.vol||0,0)} · Likuiditas $${fmt(t.liq||0,0)}</div></span>
-        <span class="pr"><b>${fmtPrice(t.price)}</b><div class="chg ${t.chg >= 0 ? "up" : "down"}">${t.chg >= 0 ? "▲" : "▼"} ${fmt(Math.abs(t.chg||0),1)}%</div></span>`;
+        <span><div class="nm">${esc(t.name)}</div><div class="mt">Vol 24j ${fmtCompactUsd(t.vol)} · Likuiditas ${fmtCompactUsd(t.liq)}</div></span>
+        <span class="pr"><b>${fmtPrice(t.price)}</b><div class="chg ${t.chg >= 0 ? "up" : "down"}">${fmtPct(t.chg)}</div></span>`;
       b.onclick = async () => {
         try {
-          const jr = await fetch(`${JUP}/tokens/v2/search?query=${t.mint}`);
-          const jt = (await jr.json())[0];
-          if (!jt) throw new Error("token tidak ketemu di Jupiter");
-          inToken = SOL; renderTokens();
-          selectOut({ id: jt.id, symbol: jt.symbol, name: jt.name, decimals: jt.decimals, icon: jt.icon, usdPrice: jt.usdPrice });
+          const jt = (await fetchJson(`${JUP}/tokens/v2/search?query=${t.mint}`))[0];
+          if (!jt) throw new Error("tokennya nggak ketemu di Jupiter");
+          state.inToken = SOL; renderTokens();
+          selectOut(normalizeJup(jt));
           window.scrollTo({ top: 0, behavior: "smooth" });
-        } catch (e) { setStatus("err", "Gagal memuat token trending: " + e.message); }
+        } catch (e) { setStatus("status", "err", "Tokennya gagal dimuat: " + esc(e.message)); }
       };
       box.appendChild(b);
     });
-    if (!rows.length) box.innerHTML = `<p class="sub">Data trending lagi kosong, coba refresh.</p>`;
+    if (!rows.length) box.innerHTML = `<p class="sub">Datanya lagi kosong nih. Tunggu sebentar, nanti nyegerin sendiri.</p>`;
   } catch {
-    $("trendList").innerHTML = `<p class="sub">Gagal memuat trending, coba refresh halaman.</p>`;
+    $("trendList").innerHTML = `<p class="sub">Gagal ngambil data yang lagi ramai. Coba segarkan halamannya ya.</p>`;
   }
 }
 
-// ---------- wallet ----------
-function getProvider(){
-  if (window.phantom?.solana) return window.phantom.solana;
-  if (window.bitkeep?.solana) return window.bitkeep.solana;
-  if (window.solflare) return window.solflare;
-  if (window.solana) return window.solana;
-  return null;
+// ================= Pump.fun: daftar coin =================
+let pumpLoaded = false, pumpTimer = null;
+$("pumpFilter").querySelectorAll("button").forEach(b => b.onclick = () => {
+  $("pumpFilter").querySelectorAll("button").forEach(x => x.classList.remove("sel"));
+  b.classList.add("sel"); state.pumpFilter = b.dataset.f; loadPumpList();
+});
+function bondingProgress(t){
+  if (t.graduated) return 100;
+  if (!t.mcap) return null;
+  return Math.min(100, t.mcap / GRAD_MCAP_USD * 100);
 }
-$("connectBtn").onclick = async () => {
-  provider = getProvider();
-  if (!provider){
-    setStatus("err", "Wallet Solana tidak terdeteksi. Buka halaman ini dari browser di dalam aplikasi Phantom / Bitget / Solflare, atau install ekstensinya dulu.");
+function pumpRow(t, i){
+  const b = document.createElement("button");
+  b.className = "trow";
+  const chg = t.stats1h?.priceChange ?? t.chg1h ?? t.stats24h?.priceChange;
+  const prog = bondingProgress(t);
+  const vol24 = t.stats24h ? (t.stats24h.buyVolume || 0) + (t.stats24h.sellVolume || 0) : t.vol24;
+  b.innerHTML = `<span class="rank ${i < 3 ? "hot" : ""}">${i+1}</span>
+    ${t.icon ? `<img src="${esc(t.icon)}" onerror="this.remove()">` : ""}
+    <span style="min-width:0">
+      <div class="nm">${esc(t.symbol)}${t.graduated ? '<span class="pill grad">GRADUATED</span>' : '<span class="pill curve">BONDING</span>'}</div>
+      <div class="mt">${esc(t.name)}${t.createdAt ? " · umur " + ageText(t.createdAt) : ""}${t.holderCount != null ? " · " + fmt(t.holderCount, 0) + " holder" : ""}</div>
+      <div class="mt">MCap ${fmtCompactUsd(t.mcap)} · Likuiditas ${fmtCompactUsd(t.liquidity)}${vol24 ? " · Vol 24j " + fmtCompactUsd(vol24) : ""}</div>
+      ${prog != null ? `<div class="prog"><i style="width:${prog.toFixed(1)}%"></i></div>
+      <div class="progLbl">Bonding curve ±${fmt(prog, 1)}% (estimasi dari market cap)</div>` : ""}
+    </span>
+    <span class="pr"><b>${fmtPrice(t.usdPrice)}</b><div class="chg ${chg >= 0 ? "up" : "down"}">${chg != null ? fmtPct(chg) : ""}</div></span>`;
+  b.onclick = () => selectPumpToken(t, true);
+  return b;
+}
+async function loadPumpList(){
+  pumpLoaded = true;
+  const box = $("pumpList");
+  if (!box.children.length || box.querySelector(".sub")) box.innerHTML = `<p class="sub"><span class="spin"></span>Sebentar, lagi ngumpulin coin Pump.fun terbaru…</p>`;
+  try {
+    let tokens = [];
+    if (state.pumpFilter === "baru"){
+      const [recent, gecko] = await Promise.allSettled([
+        fetchJson(`${JUP}/tokens/v2/recent`),
+        fetchJson(`${GECKO}/networks/solana/new_pools?include=base_token,dex`),
+      ]);
+      const seen = new Set();
+      if (recent.status === "fulfilled"){
+        for (const t of recent.value.filter(x => x.launchpad === "pump.fun")){
+          if (seen.has(t.id)) continue; seen.add(t.id); tokens.push(normalizeJup(t));
+        }
+      }
+      if (gecko.status === "fulfilled"){
+        const inc = {};
+        (gecko.value.included || []).forEach(x => { inc[x.id] = x; });
+        for (const p of gecko.value.data || []){
+          if (p.relationships?.dex?.data?.id !== "pump-fun") continue;
+          const mint = (p.relationships?.base_token?.data?.id || "").replace("solana_", "");
+          if (!mint || seen.has(mint)) continue;
+          seen.add(mint);
+          const meta = inc["solana_" + mint]?.attributes || {};
+          const a = p.attributes;
+          tokens.push({
+            id: mint, symbol: meta.symbol || (a.name || "?").split(" / ")[0], name: meta.name || a.name || mint,
+            decimals: meta.decimals ?? 6, icon: meta.image_url || null,
+            usdPrice: parseFloat(a.base_token_price_usd) || null,
+            mcap: parseFloat(a.fdv_usd) || null, liquidity: parseFloat(a.reserve_in_usd) || null,
+            holderCount: null, createdAt: a.pool_created_at || null, launchpad: "pump.fun",
+            audit: null, stats5m: null, stats1h: null, stats6h: null, stats24h: null,
+            chg1h: parseFloat(a.price_change_percentage?.h1), vol24: parseFloat(a.volume_usd?.h24),
+            graduated: false, source: "gecko",
+          });
+        }
+      }
+      tokens.sort((a,b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+    } else if (state.pumpFilter === "trending"){
+      const list = await fetchJson(`${JUP}/tokens/v2/toptraded/1h`);
+      tokens = list.filter(x => x.launchpad === "pump.fun").map(normalizeJup);
+    } else {
+      const gecko = await fetchJson(`${GECKO}/networks/solana/trending_pools?include=base_token,dex&page=1`);
+      const inc = {};
+      (gecko.included || []).forEach(x => { inc[x.id] = x; });
+      for (const p of gecko.data || []){
+        if (p.relationships?.dex?.data?.id !== "pumpswap") continue;
+        const mint = (p.relationships?.base_token?.data?.id || "").replace("solana_", "");
+        if (!mint) continue;
+        const meta = inc["solana_" + mint]?.attributes || {};
+        const a = p.attributes;
+        tokens.push({
+          id: mint, symbol: meta.symbol || (a.name || "?").split(" / ")[0], name: meta.name || a.name || mint,
+          decimals: meta.decimals ?? 6, icon: meta.image_url || null,
+          usdPrice: parseFloat(a.base_token_price_usd) || null,
+          mcap: parseFloat(a.market_cap_usd) || parseFloat(a.fdv_usd) || null,
+          liquidity: parseFloat(a.reserve_in_usd) || null,
+          holderCount: null, createdAt: a.pool_created_at || null, launchpad: "pump.fun",
+          audit: null, stats5m: null, stats1h: null, stats6h: null, stats24h: null,
+          chg1h: parseFloat(a.price_change_percentage?.h1), vol24: parseFloat(a.volume_usd?.h24),
+          graduated: true, source: "gecko",
+        });
+      }
+    }
+    box.innerHTML = "";
+    if (!tokens.length){
+      box.innerHTML = `<div class="empty">Di filter ini lagi sepi.<br>Coba filter sebelah, atau tunggu sebentar — daftarnya nyegerin sendiri.</div>`;
+    } else {
+      tokens.slice(0, 30).forEach((t, i) => box.appendChild(pumpRow(t, i)));
+    }
+    clearStatus("pumpListStatus");
+  } catch (e) {
+    setStatus("pumpListStatus", "err", "Daftar coinnya gagal dimuat (" + esc(e.message) + "). Tenang, kami coba lagi otomatis.");
+  }
+  clearTimeout(pumpTimer);
+  pumpTimer = setTimeout(() => { if (state.tab === "pump") loadPumpList(); }, 30000);
+}
+
+// ================= Pump.fun: detail + trade =================
+async function selectPumpToken(t, scroll){
+  state.pumpToken = t;
+  renderPumpDetail();
+  if (scroll && window.innerWidth < 960) $("pumpDetailCard").scrollIntoView({ behavior: "smooth" });
+  // perkaya data dari Jupiter (audit, holder, stats) kalau belum lengkap
+  if (t.source !== "jupiter" || !t.audit){
+    try {
+      const jt = (await fetchJson(`${JUP}/tokens/v2/search?query=${t.id}`)).find(x => x.id === t.id);
+      if (jt && state.pumpToken?.id === t.id){
+        const grad = state.pumpToken.graduated;
+        state.pumpToken = { ...normalizeJup(jt), graduated: grad };
+        renderPumpDetail();
+      }
+    } catch {}
+  }
+  loadPumpChart();
+}
+function statHtml(k, v){ return `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`; }
+function renderPumpDetail(){
+  const t = state.pumpToken;
+  if (!t) return;
+  $("pumpEmpty").style.display = "none";
+  $("pumpDetail").style.display = "block";
+  const icon = $("pdIcon");
+  if (t.icon){ icon.src = t.icon; icon.style.display = "block"; icon.onerror = () => icon.style.display = "none"; }
+  else icon.style.display = "none";
+  $("pdTitle").innerHTML = esc(t.symbol) + (t.graduated ? '<span class="pill grad">GRADUATED</span>' : '<span class="pill curve">BONDING CURVE</span>');
+  $("pdSub").textContent = t.name + (t.createdAt ? " · umur " + ageText(t.createdAt) : "");
+  $("pdPrice").textContent = fmtPrice(t.usdPrice);
+  const chg = t.stats1h?.priceChange ?? t.chg1h;
+  $("pdChange").innerHTML = chg != null ? `<span class="${chg >= 0 ? "up" : "down"}">${fmtPct(chg)} (1 jam)</span>` : "";
+  const prog = bondingProgress(t);
+  $("pdProgWrap").style.display = prog == null ? "none" : "block";
+  if (prog != null){
+    $("pdProgBar").style.width = prog.toFixed(1) + "%";
+    $("pdProgLbl").textContent = t.graduated
+      ? "Sudah lulus ke PumpSwap, bonding curve-nya selesai."
+      : `Bonding curve kira-kira ${fmt(prog, 1)}% menuju lulus. Ini estimasi dari market cap ya, bukan data resmi Pump.fun.`;
+  }
+  const vol24 = t.stats24h ? (t.stats24h.buyVolume || 0) + (t.stats24h.sellVolume || 0) : t.vol24;
+  const topH = t.audit?.topHoldersPercentage;
+  $("pdStats").innerHTML =
+    statHtml("Market cap", fmtCompactUsd(t.mcap)) +
+    statHtml("Likuiditas", fmtCompactUsd(t.liquidity)) +
+    statHtml("Volume 24j", vol24 ? fmtCompactUsd(vol24) : "—") +
+    statHtml("Holder", t.holderCount != null ? fmt(t.holderCount, 0) : "—") +
+    statHtml("5 menit", t.stats5m ? fmtPct(t.stats5m.priceChange) : "—") +
+    statHtml("1 jam", t.stats1h ? fmtPct(t.stats1h.priceChange) : (t.chg1h != null ? fmtPct(t.chg1h) : "—")) +
+    statHtml("6 jam", t.stats6h ? fmtPct(t.stats6h.priceChange) : "—") +
+    statHtml("24 jam", t.stats24h ? fmtPct(t.stats24h.priceChange) : "—") +
+    statHtml("Pemegang terbesar", topH != null ? fmt(topH, 1) + "%" : "—") +
+    statHtml("Coin bikinan dev", t.audit?.devMints != null ? fmt(t.audit.devMints, 0) + "x" : "—");
+  const warns = [];
+  if (t.liquidity != null && t.liquidity < 10000) warns.push("likuiditasnya tipis banget (" + fmtCompactUsd(t.liquidity) + "), harga gampang digoyang dan jual besar bisa kena selisih harga parah");
+  if (topH != null && topH > 30) warns.push("pemegang terbesarnya pegang " + fmt(topH, 1) + "% supply — kalau dia jual semua, harga bisa ambruk");
+  if (t.holderCount != null && t.holderCount < 20) warns.push("holdernya baru " + fmt(t.holderCount, 0) + " orang — coin masih bayi, risiko rug paling tinggi di fase ini");
+  if (t.audit?.devMints != null && t.audit.devMints > 50) warns.push("dev-nya sudah bikin " + fmt(t.audit.devMints, 0) + " coin — pola dev serial, biasanya spam, hati-hati");
+  const w = $("pdWarn");
+  if (warns.length){ w.style.display = "block"; w.innerHTML = "<b>Hati-hati ya:</b> " + esc(warns.join("; ")) + ". Masuk kecil aja kalau tetap mau."; }
+  else w.style.display = "none";
+  $("pdMint").textContent = t.id;
+  $("pdLinks").innerHTML =
+    `<a href="https://pump.fun/coin/${esc(t.id)}" target="_blank" rel="noopener">Pump.fun ↗</a>` +
+    `<a href="https://dexscreener.com/solana/${esc(t.id)}" target="_blank" rel="noopener">DexScreener ↗</a>` +
+    `<a href="https://solscan.io/token/${esc(t.id)}" target="_blank" rel="noopener">Solscan ↗</a>`;
+  updateSellBal();
+  updateTradeUi();
+}
+$("pdCopy").onclick = async () => {
+  if (!state.pumpToken) return;
+  try { await navigator.clipboard.writeText(state.pumpToken.id); $("pdCopy").textContent = "Sudah tersalin"; }
+  catch { $("pdCopy").textContent = "Gagal nyalin"; }
+  setTimeout(() => $("pdCopy").textContent = "Copy", 1600);
+};
+$("pdTfRow").querySelectorAll("button").forEach(b => b.onclick = () => {
+  $("pdTfRow").querySelectorAll("button").forEach(x => x.classList.remove("sel"));
+  b.classList.add("sel"); state.pdTf = b.dataset.tf; loadPumpChart();
+});
+async function loadPumpChart(){
+  const t = state.pumpToken;
+  if (!t) return;
+  $("pdChartMsg").style.display = "none"; $("pdChart").style.display = "block";
+  try {
+    const { closes } = await chartCloses(t.id, state.pdTf);
+    if (state.pumpToken?.id !== t.id) return;
+    drawChart($("pdChart"), closes);
+  } catch (e) {
+    $("pdChart").style.display = "none";
+    $("pdChartMsg").textContent = "Grafiknya belum ada: " + e.message;
+    $("pdChartMsg").style.display = "block";
+  }
+}
+
+// panel trade
+$("tradeMode").querySelectorAll("button").forEach(b => b.onclick = () => {
+  state.tradeMode = b.dataset.m;
+  $("tradeMode").querySelectorAll("button").forEach(x => x.className = "");
+  b.className = state.tradeMode === "buy" ? "selBuy" : "selSell";
+  $("buyBox").style.display = state.tradeMode === "buy" ? "block" : "none";
+  $("sellBox").style.display = state.tradeMode === "sell" ? "block" : "none";
+  updateTradeUi();
+});
+[0.01, 0.05, 0.1, 0.5, 1].forEach(v => {
+  const b = document.createElement("button");
+  b.className = "chip"; b.textContent = fmt(v, 2) + " SOL";
+  b.onclick = () => { $("buyAmt").value = String(v).replace(".", ","); updateTradeUi(); };
+  $("buyChips").appendChild(b);
+});
+$("sellPct").querySelectorAll("button").forEach(b => b.onclick = () => {
+  $("sellPct").querySelectorAll("button").forEach(x => x.classList.remove("sel"));
+  b.classList.add("sel"); state.sellPct = +b.dataset.p; updateTradeUi();
+});
+["buyAmt", "tradeSlip", "tradePrio"].forEach(id => $(id).addEventListener("input", updateTradeUi));
+function updateSellBal(){
+  const t = state.pumpToken;
+  const el = $("sellBal");
+  if (!t){ el.textContent = ""; return; }
+  if (!state.walletAddr){ el.textContent = "Sambungkan wallet dulu buat lihat saldo coin ini."; return; }
+  const bal = state.balances.get(t.id);
+  el.textContent = bal
+    ? `Saldo kamu: ${fmt(bal.ui, 2)} ${t.symbol}${t.usdPrice ? " (≈ " + fmtUsd(bal.ui * t.usdPrice) + ")" : ""}`
+    : `Kamu belum pegang ${t.symbol} di wallet ini.`;
+}
+function updateTradeUi(){
+  const t = state.pumpToken, btn = $("tradeBtn"), q = $("tradeQuote");
+  if (!t){ btn.disabled = true; btn.textContent = "Pilih coinnya dulu ya"; q.style.display = "none"; return; }
+  btn.className = "bigBtn " + state.tradeMode;
+  const slip = parseNum($("tradeSlip").value), prio = parseNum($("tradePrio").value);
+  let est = "";
+  if (state.tradeMode === "buy"){
+    const amt = parseNum($("buyAmt").value);
+    if (amt > 0 && t.usdPrice && state.solPrice)
+      est = `Kira-kira dapat: <b>±${fmt(amt * state.solPrice / t.usdPrice, 0)} ${esc(t.symbol)}</b>. Ini estimasi dari harga sekarang, hasil aslinya ikut bonding curve dan toleransi ${fmt(slip,1)}%.<br>`;
+    est += `Biaya prioritas <b>${fmt(prio, 4)} SOL</b> plus fee jaringan kecil. Transaksinya disiapkan lewat PumpPortal, kamu yang tanda tangan.`;
+    btn.disabled = !state.walletAddr || !(amt > 0);
+    btn.textContent = !state.walletAddr ? "Sambungkan wallet dulu ya" : amt > 0 ? `Beli ${t.symbol} pakai ${fmt(amt, 4)} SOL` : "Masukin jumlah SOL-nya dulu";
+  } else {
+    const bal = state.balances.get(t.id);
+    if (bal && t.usdPrice && state.solPrice)
+      est = `Kira-kira dapat: <b>±${fmt(bal.ui * state.sellPct / 100 * t.usdPrice / state.solPrice, 4)} SOL</b> (estimasi dari harga sekarang).<br>`;
+    est += `Jual <b>${state.sellPct}%</b> saldo ${esc(t.symbol)} kamu, toleransi harga ${fmt(slip,1)}%, biaya prioritas <b>${fmt(prio, 4)} SOL</b>. Kamu yang tanda tangan.`;
+    btn.disabled = !state.walletAddr || !bal;
+    btn.textContent = !state.walletAddr ? "Sambungkan wallet dulu ya" : bal ? `Jual ${state.sellPct}% ${t.symbol}` : `Kamu belum pegang ${t.symbol}`;
+  }
+  q.innerHTML = est; q.style.display = "block";
+}
+$("tradeJupBtn").onclick = () => {
+  const t = state.pumpToken;
+  if (!t) return;
+  if (state.tradeMode === "buy"){ state.inToken = SOL; selectOut(t); }
+  else { state.inToken = t; selectOut(SOL); }
+  renderTokens();
+  switchTab("swap");
+  setStatus("status", "info", `Sudah kami siapkan pasangan ${esc(state.inToken.symbol)} ke ${esc(state.outToken.symbol)} di sini (rute Jupiter). Masukin jumlahnya, cek kursnya, baru tukar.`);
+};
+$("tradeBtn").onclick = async () => {
+  const t = state.pumpToken;
+  if (!t || !state.walletAddr || !state.provider || state.busy) return;
+  const slip = parseNum($("tradeSlip").value), prio = parseNum($("tradePrio").value);
+  if (!(slip >= 0 && slip <= 99) || !(prio >= 0)){
+    setStatus("tradeStatus", "err", "Toleransi harganya harus 0–99% dan biaya prioritas nggak boleh negatif ya.");
     return;
   }
+  const isBuy = state.tradeMode === "buy";
+  const amt = parseNum($("buyAmt").value);
+  if (isBuy && !(amt > 0)){ setStatus("tradeStatus", "err", "Masukin dulu jumlah SOL yang mau kamu pakai beli."); return; }
+  const ok = await confirmModal(
+    isBuy ? `Beli ${t.symbol}, yakin?` : `Jual ${t.symbol}, yakin?`,
+    isBuy
+      ? `Kamu mau beli <b>${esc(t.symbol)}</b> pakai <b>${fmt(amt, 4)} SOL</b>.<br>Toleransi harga ${fmt(slip,1)}%, biaya prioritas ${fmt(prio,4)} SOL.<br><br>Ingat ya, harga memecoin bisa jatuh ke nol. Nanti cek jumlahnya di pop-up wallet — kalau beda, batalin aja.`
+      : `Kamu mau jual <b>${state.sellPct}%</b> saldo <b>${esc(t.symbol)}</b> kamu.<br>Toleransi harga ${fmt(slip,1)}%, biaya prioritas ${fmt(prio,4)} SOL.<br><br>Nanti cek jumlahnya di pop-up wallet — kalau beda, batalin aja.`,
+    isBuy ? "Ya, beli" : "Ya, jual"
+  );
+  if (!ok) return;
+  const btn = $("tradeBtn");
+  state.busy = true; btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span>Sebentar, lagi nyiapin transaksinya…';
   try {
-    const resp = await provider.connect();
-    walletAddr = (resp.publicKey || provider.publicKey).toString();
-    $("connectBtn").textContent = "🟢 " + short(walletAddr);
-    $("connectBtn").classList.add("on");
-    setStatus("ok", "Wallet terhubung: <b>" + short(walletAddr) + "</b>");
-    refreshBalance(); scheduleQuote();
-  } catch (e) { setStatus("err", "Connect dibatalkan / gagal: " + (e.message || e)); }
-};
-async function refreshBalance(){
-  if (!walletAddr) return;
-  try {
-    const conn = new Connection(RPC);
-    const lamports = await conn.getBalance(new PublicKey(walletAddr));
-    $("inBal").textContent = "Saldo SOL: " + fmt(lamports / 1e9, 4);
-  } catch { /* abaikan */ }
-}
-
-// ---------- swap ----------
-$("swapBtn").onclick = async () => {
-  if (!lastQuote || !walletAddr || !provider) return;
-  const btn = $("swapBtn");
-  btn.disabled = true; btn.textContent = "Menyiapkan transaksi…";
-  try {
-    const r = await fetch(`${JUP}/swap/v1/swap`, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        quoteResponse: lastQuote,
-        userPublicKey: walletAddr,
-        wrapAndUnwrapSol: true,
-        dynamicComputeUnitLimit: true,
-        prioritizationFeeLamports: "auto"
-      })
-    });
-    const { swapTransaction, error } = await r.json();
-    if (!swapTransaction) throw new Error(error || "Gagal membuat transaksi");
-    const tx = VersionedTransaction.deserialize(Uint8Array.from(atob(swapTransaction), c => c.charCodeAt(0)));
-    btn.textContent = "Tunggu tanda tangan di wallet…";
-    let signature;
-    if (provider.signAndSendTransaction){
-      const res = await provider.signAndSendTransaction(tx);
-      signature = res.signature || res;
-    } else {
-      const signed = await provider.signTransaction(tx);
-      const conn = new Connection(RPC);
-      signature = await conn.sendRawTransaction(signed.serialize());
-    }
-    setStatus("info", `Transaksi terkirim, menunggu konfirmasi…<br><a href="https://solscan.io/tx/${signature}" target="_blank" rel="noopener">Lihat di Solscan</a>`);
-    const conn = new Connection(RPC);
-    await conn.confirmTransaction(signature, "confirmed");
-    setStatus("ok", `✅ Swap berhasil!<br><a href="https://solscan.io/tx/${signature}" target="_blank" rel="noopener">Lihat transaksi di Solscan</a>`);
-    refreshBalance(); loadChart();
+    const body = isBuy
+      ? { publicKey: state.walletAddr, action: "buy", mint: t.id, amount: amt, denominatedInSol: "true", slippage: slip, priorityFee: prio, pool: "auto" }
+      : { publicKey: state.walletAddr, action: "sell", mint: t.id, amount: state.sellPct + "%", denominatedInSol: "false", slippage: slip, priorityFee: prio, pool: "auto" };
+    const r = await fetch(PUMPPORTAL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error("Transaksinya ditolak PumpPortal (HTTP " + r.status + "). Coba naikkan toleransi harganya, atau cek saldo SOL kamu.");
+    const bytes = new Uint8Array(await r.arrayBuffer());
+    const tx = VersionedTransaction.deserialize(bytes);
+    btn.innerHTML = '<span class="spin"></span>Cek pop-up wallet-mu ya, jumlahnya harus sama…';
+    const signature = await signAndSend(tx);
+    setStatus("tradeStatus", "info", `Sudah terkirim, lagi nunggu konfirmasi jaringan…<br><a href="https://solscan.io/tx/${signature}" target="_blank" rel="noopener">Lihat di Solscan</a>`);
+    await confirmSig(signature);
+    setStatus("tradeStatus", "ok", `Beres, ${isBuy ? "belinya" : "jualnya"} ${esc(t.symbol)} berhasil.<br><a href="https://solscan.io/tx/${signature}" target="_blank" rel="noopener">Lihat transaksi di Solscan</a> · <a href="https://pump.fun/coin/${esc(t.id)}" target="_blank" rel="noopener">Buka di Pump.fun</a>`);
+    await refreshBalances();
+    selectPumpToken(t, false);
   } catch (e) {
-    setStatus("err", "Swap gagal / dibatalkan: " + (e.message || e));
+    setStatus("tradeStatus", "err", (isBuy ? "Belinya" : "Jualnya") + " gagal atau kamu batalkan: " + esc(e.message || e));
   } finally {
-    btn.disabled = false; scheduleQuote();
+    state.busy = false; updateTradeUi();
   }
 };
 
+// ================= Launch =================
+$("imgDrop").onclick = () => $("launchImg").click();
+$("launchImg").addEventListener("change", e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  if (!/^image\/(png|jpeg|gif|webp)$/.test(f.type)){
+    setStatus("launchStatus", "err", "Gambarnya harus PNG, JPG, GIF, atau WEBP ya.");
+    return;
+  }
+  if (f.size > 5 * 1024 * 1024){
+    setStatus("launchStatus", "err", "Gambarnya kegedean (" + fmt(f.size/1024/1024, 1) + " MB). Maks 5 MB, dikompres dulu ya.");
+    return;
+  }
+  state.launchFile = f;
+  const url = URL.createObjectURL(f);
+  $("imgPreview").src = url; $("imgPreview").style.display = "block";
+  $("imgDropTxt").innerHTML = "Gambar kepilih: " + esc(f.name) + " (" + fmt(f.size/1024, 0) + " KB)<br><small>Ketuk buat ganti gambar</small>";
+  clearStatus("launchStatus");
+  updateLaunchUi();
+});
+[0, 0.05, 0.1, 0.5, 1].forEach(v => {
+  const b = document.createElement("button");
+  b.className = "chip"; b.textContent = v === 0 ? "Nggak usah beli dulu" : fmt(v, 2) + " SOL";
+  b.onclick = () => { $("launchDevBuy").value = String(v).replace(".", ","); updateLaunchUi(); };
+  $("launchChips").appendChild(b);
+});
+["launchName","launchSymbol","launchDesc","launchTwitter","launchTelegram","launchWebsite","launchDevBuy","launchSlip","launchPrio"]
+  .forEach(id => $(id).addEventListener("input", updateLaunchUi));
+function launchCosts(){
+  const dev = Math.max(0, parseNum($("launchDevBuy").value) || 0);
+  const prio = Math.max(0, parseNum($("launchPrio").value) || 0);
+  const portalFee = dev * 0.005;
+  const network = 0.02;
+  return { dev, prio, portalFee, network, total: dev + prio + portalFee + network };
+}
+function updateLaunchUi(){
+  const c = launchCosts();
+  $("launchQuote").innerHTML =
+    `Kira-kira biayanya segini:<br>` +
+    `Beli coin sendiri: <b>${fmt(c.dev, 4)} SOL</b> · fee PumpPortal 0,5%: <b>${fmt(c.portalFee, 4)} SOL</b><br>` +
+    `Jaringan Pump.fun: <b>±${fmt(c.network, 3)} SOL</b> · biaya prioritas: <b>${fmt(c.prio, 4)} SOL</b><br>` +
+    `Total yang keluar dari wallet: <b>±${fmt(c.total, 4)} SOL</b>${state.solPrice ? " (≈ " + fmtUsd(c.total * state.solPrice) + ")" : ""}` +
+    (state.solBalance != null ? `<br>Saldo kamu: <b>${fmt(state.solBalance, 4)} SOL</b>${state.solBalance < c.total ? ' <span class="warn">— kurang buat launch ini</span>' : ""}` : "");
+  const btn = $("launchBtn");
+  btn.disabled = !state.walletAddr;
+  btn.textContent = state.walletAddr ? "Cek dulu, baru launch" : "Sambungkan wallet dulu ya";
+}
+$("launchBtn").onclick = async () => {
+  if (!state.walletAddr || !state.provider || state.busy) return;
+  const name = $("launchName").value.trim();
+  const symbol = $("launchSymbol").value.trim().toUpperCase();
+  const desc = $("launchDesc").value.trim();
+  const twitter = $("launchTwitter").value.trim();
+  const telegram = $("launchTelegram").value.trim();
+  const website = $("launchWebsite").value.trim();
+  const slip = parseNum($("launchSlip").value), prio = parseNum($("launchPrio").value);
+  const c = launchCosts();
+  if (!state.launchFile){ setStatus("launchStatus", "err", "Gambar tokennya belum dipilih nih."); return; }
+  if (name.length < 1 || name.length > 32){ setStatus("launchStatus", "err", "Nama tokennya diisi dulu ya, maks 32 karakter."); return; }
+  if (!/^[A-Z0-9]{1,10}$/.test(symbol)){ setStatus("launchStatus", "err", "Ticker-nya 1–10 huruf/angka aja, tanpa spasi dan simbol."); return; }
+  for (const [lbl, v] of [["Twitter", twitter], ["Telegram", telegram], ["Website", website]]){
+    if (v && !/^https?:\/\/.+\..+/.test(v)){ setStatus("launchStatus", "err", "Link " + lbl + "-nya kelihatan nggak valid, harus diawali https://"); return; }
+  }
+  if (!(slip >= 0 && slip <= 99) || !(prio >= 0)){ setStatus("launchStatus", "err", "Toleransi harganya harus 0–99% dan biaya prioritas nggak boleh negatif."); return; }
+  if (state.solBalance != null && state.solBalance < c.total){
+    setStatus("launchStatus", "err", `Saldo SOL kamu ${fmt(state.solBalance,4)}, kurang dari perkiraan total ${fmt(c.total,4)} SOL. Kecilkan beli awalnya atau isi saldo dulu ya.`);
+    return;
+  }
+  const ok = await confirmModal(
+    "Terakhir, cek sekali lagi ya",
+    `Token kamu: <b>${esc(name)} (${esc(symbol)})</b><br>` +
+    (desc ? `Deskripsi: ${esc(desc)}<br>` : "") +
+    `Beli awal: <b>${fmt(c.dev,4)} SOL</b>, total kira-kira keluar <b>±${fmt(c.total,4)} SOL</b>.<br><br>` +
+    `Gambar dan deskripsinya diupload permanen dan <b>nggak bisa diedit</b> setelah launch. ` +
+    `Nggak ada jaminan ada yang beli, dan harganya bisa jatuh ke nol.<br><br>Sudah yakin mau launch sekarang?`,
+    "Ya, launch sekarang"
+  );
+  if (!ok) return;
+  const btn = $("launchBtn");
+  state.busy = true; btn.disabled = true;
+  try {
+    btn.innerHTML = '<span class="spin"></span>Lagi upload gambar & deskripsi ke Pump.fun…';
+    const form = new FormData();
+    form.append("file", state.launchFile);
+    form.append("name", name);
+    form.append("symbol", symbol);
+    form.append("description", desc);
+    form.append("twitter", twitter);
+    form.append("telegram", telegram);
+    form.append("website", website);
+    form.append("showName", "true");
+    let meta;
+    try {
+      const mr = await fetch("https://pump.fun/api/ipfs", { method: "POST", body: form });
+      if (!mr.ok) throw new Error("HTTP " + mr.status);
+      meta = await mr.json();
+    } catch (e) {
+      throw new Error("Upload ke Pump.fun-nya gagal (" + (e.message || e) + "). Bisa jadi jaringan browser-nya lagi rewel. Coba lagi sebentar, atau launch langsung dari pump.fun/create pakai gambar yang sama. Tenang, belum ada SOL yang keluar.");
+    }
+    const uri = meta.metadataUri || meta.uri || meta.url;
+    if (!uri) throw new Error("Pump.fun nggak ngasih balasan metadata. Belum ada SOL yang keluar, coba lagi ya.");
+    btn.innerHTML = '<span class="spin"></span>Sebentar, lagi nyiapin transaksi launch-nya…';
+    const mintKeypair = Keypair.generate();
+    const r = await fetch(PUMPPORTAL, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        publicKey: state.walletAddr,
+        action: "create",
+        tokenMetadata: { name, symbol, uri },
+        mint: mintKeypair.publicKey.toString(),
+        denominatedInSol: "true",
+        amount: c.dev,
+        slippage: slip,
+        priorityFee: prio,
+        pool: "pump"
+      })
+    });
+    if (!r.ok) throw new Error("Transaksi launch-nya ditolak PumpPortal (HTTP " + r.status + "). Belum ada SOL yang keluar.");
+    const bytes = new Uint8Array(await r.arrayBuffer());
+    const tx = VersionedTransaction.deserialize(bytes);
+    btn.innerHTML = '<span class="spin"></span>Cek pop-up wallet-mu ya, jumlahnya harus sama…';
+    const signature = await signAndSend(tx, [mintKeypair]);
+    const mint = mintKeypair.publicKey.toString();
+    setStatus("launchStatus", "info", `Launch-nya sudah terkirim, lagi nunggu konfirmasi jaringan…<br>Alamat mint: <b>${esc(mint)}</b><br><a href="https://solscan.io/tx/${signature}" target="_blank" rel="noopener">Lihat di Solscan</a>`);
+    await confirmSig(signature);
+    setStatus("launchStatus", "ok",
+      `Selamat, token <b>${esc(name)} (${esc(symbol)})</b> kamu sudah lahir.<br>` +
+      `Alamat mint: <b>${esc(mint)}</b><br>` +
+      `<a href="https://pump.fun/coin/${mint}" target="_blank" rel="noopener">Buka coin di Pump.fun</a> · ` +
+      `<a href="https://solscan.io/tx/${signature}" target="_blank" rel="noopener">Transaksi di Solscan</a><br>` +
+      `Bagikan link Pump.fun-nya ke komunitasmu. Coin kamu juga bisa dibeli/dijual dari tab Pump.fun di sini. Ingat, ini maraton 1–3 hari, bukan sprint.`);
+    await refreshBalances();
+  } catch (e) {
+    setStatus("launchStatus", "err", "Launch-nya gagal atau kamu batalkan: " + esc(e.message || e));
+  } finally {
+    state.busy = false; updateLaunchUi();
+  }
+};
+
+// ================= Portofolio =================
+$("portRefresh").onclick = async () => { await refreshBalances(); renderPortfolio(true); };
+async function renderPortfolio(force){
+  if (state.tab !== "portfolio" && !force) return;
+  const list = $("portList"), stats = $("portStats");
+  if (!state.walletAddr){
+    $("portSub").textContent = "Sambungkan wallet buat lihat saldo SOL dan semua token yang kamu pegang. Ketuk tokennya kalau mau langsung jual.";
+    stats.innerHTML = ""; list.innerHTML = `<div class="empty">Wallet kamu belum nyambung.<br>Ketuk tombol "Sambungkan wallet" di atas ya.</div>`;
+    $("portRefresh").style.display = "none";
+    return;
+  }
+  $("portSub").textContent = "Wallet " + short(state.walletAddr) + " — ketuk tokennya kalau mau langsung ke panel jual.";
+  $("portRefresh").style.display = "block";
+  const entries = [...state.balances.entries()];
+  stats.innerHTML =
+    statHtml("Saldo SOL", state.solBalance != null ? fmt(state.solBalance, 4) + " SOL" : "—") +
+    statHtml("Nilai SOL", state.solBalance != null && state.solPrice ? fmtUsd(state.solBalance * state.solPrice) : "—") +
+    statHtml("Jenis token", fmt(entries.length, 0)) +
+    statHtml("Harga SOL", state.solPrice ? fmtPrice(state.solPrice) : "—");
+  if (!entries.length){
+    list.innerHTML = `<div class="empty">Wallet ini belum pegang token apa pun selain SOL.<br>Mau coba beli coin pertama? Mampir ke tab Pump.fun, masuk kecil aja dulu.</div>`;
+    return;
+  }
+  list.innerHTML = `<p class="sub"><span class="spin"></span>Sebentar, lagi ngambil nama dan harga token kamu…</p>`;
+  const rows = [];
+  const chunk = entries.slice(0, 40);
+  await Promise.all(chunk.map(async ([mint, bal]) => {
+    let meta = null;
+    try { meta = (await fetchJson(`${JUP}/tokens/v2/search?query=${mint}`)).find(x => x.id === mint) || null; } catch {}
+    rows.push({ mint, bal, meta, value: meta?.usdPrice ? bal.ui * meta.usdPrice : null });
+  }));
+  if (state.tab !== "portfolio" && !force) return;
+  rows.sort((a,b) => (b.value || 0) - (a.value || 0));
+  list.innerHTML = "";
+  rows.forEach(({ mint, bal, meta, value }) => {
+    const b = document.createElement("button");
+    b.className = "trow";
+    const sym = meta?.symbol || short(mint);
+    b.innerHTML = `${meta?.icon ? `<img src="${esc(meta.icon)}" onerror="this.remove()">` : ""}
+      <span style="min-width:0">
+        <div class="nm">${esc(sym)}${meta?.launchpad === "pump.fun" ? '<span class="pill curve">PUMP.FUN</span>' : ""}</div>
+        <div class="mt">${esc(meta?.name || mint)}</div>
+        <div class="mt">${fmt(bal.ui, bal.ui < 1 ? 6 : 2)} ${esc(sym)}${meta?.usdPrice ? " · " + fmtPrice(meta.usdPrice) : ""}</div>
+      </span>
+      <span class="pr"><b>${value != null ? fmtUsd(value) : "—"}</b><div class="chg" style="color:var(--mut)">Jual ›</div></span>`;
+    b.onclick = async () => {
+      switchTab("pump");
+      const t = meta ? normalizeJup(meta) : { id: mint, symbol: sym, name: mint, decimals: bal.decimals, icon: null, usdPrice: null, graduated: false, source: "wallet" };
+      await selectPumpToken(t, true);
+      document.querySelector('#tradeMode button[data-m="sell"]').click();
+    };
+    list.appendChild(b);
+  });
+  if (entries.length > 40)
+    list.insertAdjacentHTML("beforeend", `<p class="sub">Kami tampilkan 40 token pertama dari ${entries.length}. Sisanya bisa kamu cari di tab Pump.fun pakai mint address-nya.</p>`);
+}
+
+// ================= init =================
+fetchSolPrice().then(() => { updateTradeUi(); updateLaunchUi(); });
 loadChart();
 loadTrending();
 setInterval(loadTrending, 60000);
-window.addEventListener("resize", () => loadChart());
+setInterval(fetchSolPrice, 60000);
+window.addEventListener("resize", () => {
+  if (state.tab === "swap") loadChart();
+  if (state.tab === "pump" && state.pumpToken) loadPumpChart();
+});
+updateLaunchUi();
 </script>
 </body>
 </html>
